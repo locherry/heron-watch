@@ -1,3 +1,4 @@
+import { useTheme } from "@react-navigation/native";
 import { Tabs, usePathname } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import {
@@ -7,15 +8,14 @@ import {
   Settings,
   Shield,
 } from "lucide-react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Animated,
-  Easing,
   Image,
   Platform,
   TouchableOpacity,
   useWindowDimensions,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Row from "~/components/layout/Row";
@@ -25,26 +25,24 @@ import { constants } from "~/lib/constants";
 import { useAuth } from "~/lib/hooks/useAuth";
 import { capitalizeFirst } from "~/lib/utils";
 
+export const unstable_settings = {
+  anchor: "home",
+};
+
+const EXPANDED_WIDTH = 240;
+const COLLAPSED_WIDTH = 60;
+
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  // Cast to a plain string signature: the typed i18next keys make the type checker too slow here
+  const {t} = useTranslation();
   const { width } = useWindowDimensions();
   const isLargeScreen = width >= 768;
+  const { colors } = useTheme();
 
-  // Drawer animation state
   const [collapsed, setCollapsed] = useState(false);
-  const animatedWidth = React.useRef(new Animated.Value(240)).current; // start expanded
-  const toggleDrawer = () => {
-    const toValue = collapsed ? 240 : 60; // expanded : collapsed
-    Animated.timing(animatedWidth, {
-      toValue,
-      duration: 250,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: false, // layout animation → false required
-    }).start();
-
-    setCollapsed(!collapsed);
-  };
+  const toggleDrawer = () => setCollapsed((c) => !c);
+  const drawerWidth = collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH;
 
   const NavigationOptions = [
     {
@@ -56,39 +54,31 @@ export default function TabLayout() {
     { title: capitalizeFirst(t("tabBar.admin")), path: "admin", icon: Shield },
   ] satisfies { title: string; path: string; icon: LucideIcon }[];
 
-  const pathname = usePathname(); // get current path
-  const pathSegment = pathname?.split("/").pop(); // get last segment
+  const pathname = usePathname();
+  const pathSegment = pathname?.split("/").pop();
   const currentRoute = NavigationOptions.some((opt) => opt.path === pathSegment)
     ? pathSegment
-    : "home"; // fallback if path invalid
+    : "home";
 
-  // Check authentication
+  // Check authentication (all hooks must run before this early return)
   const isAuthenticated = useAuth();
   if (isAuthenticated === null) return null;
 
   return isLargeScreen ? (
     <Drawer
-      initialRouteName={currentRoute}
       screenOptions={{
         drawerType: "permanent",
         drawerStyle: {
+          backgroundColor: colors.card,
           paddingLeft: insets.left,
           marginTop: insets.top,
-          width: Platform.select({
-            native: undefined,
-            web: animatedWidth,
-          }),
+          width: drawerWidth,
           flexShrink: 0,
         },
         headerShown: false,
       }}
       drawerContent={(props) => (
-        <Animated.View
-          style={{
-            width: animatedWidth, // animate the inner container instead
-            overflow: "hidden",
-          }}
-        >
+        <View style={{ flex: 1, backgroundColor: colors.card }}>
           <TouchableOpacity
             onPress={toggleDrawer}
             className="flex-row items-center rounded-md m-1 py-2 px-3 hover:bg-muted"
@@ -137,15 +127,13 @@ export default function TabLayout() {
                       focused ? "text-foreground" : "text-muted-foreground"
                     }`}
                   >
-                    {capitalizeFirst(
-                      t(`tabBar.${route.name}` as "tabBar.settings"),
-                    )}
+                    {capitalizeFirst(t(`tabBar.${route.name}`))}
                   </Text>
                 )}
               </TouchableOpacity>
             );
           })}
-        </Animated.View>
+        </View>
       )}
     >
       {NavigationOptions.map((option) => (
@@ -161,13 +149,13 @@ export default function TabLayout() {
     </Drawer>
   ) : (
     <Tabs
-      initialRouteName={currentRoute}
       screenOptions={{
         headerShown: false,
-        tabBarStyle: Platform.select({
-          ios: { position: "absolute" },
-          default: {},
-        }),
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+          ...(Platform.OS === "ios" ? { position: "absolute" as const } : {}),
+        },
       }}
     >
       {NavigationOptions.map((option) => (

@@ -55,7 +55,6 @@ import { NAV_THEME } from "~/lib/theme";
 /*              Import translations and i18n configuration                   */
 /*              i18n is bundled separately for localization support           */
 /* -------------------------------------------------------------------------- */
-import { useTranslation } from "react-i18next";
 import "../translations/i18n";
 
 /* -------------------------------------------------------------------------- */
@@ -73,9 +72,6 @@ export default function RootLayout() {
 
   // State to track whether color scheme is loaded before rendering UI
   const [isColorSchemeLoaded, setIsColorSchemeLoaded] = React.useState(false);
-
-  // Access i18n instance to handle language switching
-  const { i18n } = useTranslation();
 
   const { applyPreferences } = useApplyUserPreferences();
 

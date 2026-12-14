@@ -42,7 +42,7 @@ export const DefaultSecureStorageData = {
     roles: ["ROLE_USER"] as UserRead["roles"],
     preferences: {
       theme: "system",
-      language: "EN",
+      language: "en",
       fontSize: "medium",
     },
   },

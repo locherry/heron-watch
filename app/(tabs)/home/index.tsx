@@ -13,7 +13,7 @@ import {
   Plus,
   ServerCrash,
 } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ActionSortState } from "~/@types/action";
