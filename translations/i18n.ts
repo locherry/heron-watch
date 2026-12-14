@@ -4,29 +4,20 @@ import { initReactI18next } from "react-i18next";
 // import Backend from 'i18next-http-backend'
 // import LanguageDetector from 'i18next-browser-languagedetector'
 
-import mainDE from "./DE/main.json";
-import mainEN from "./EN/main.json";
-import mainES from "./ES/main.json";
-import mainEU from "./EU/main.json";
-import mainFR from "./FR/main.json";
+import mainDE from "./de/main.json";
+import mainEN from "./en/main.json";
+import mainES from "./es/main.json";
+import mainEU from "./eu/main.json";
+import mainFR from "./fr/main.json";
 
 export const languageRessources = {
-  EN: {
-    main: mainEN,
-  },
-  FR: {
-    main: mainFR,
-  },
-  DE: {
-    main: mainDE,
-  },
-  EU: {
-    main: mainEU,
-  },
-  ES: {
-    main: mainES,
-  },
+  en: { main: mainEN },
+  fr: { main: mainFR },
+  de: { main: mainDE },
+  eu: { main: mainEU },
+  es: { main: mainES },
 };
+
 
 i18n
   // load translation using http -> see /public/locales (i.e. https://github.com/i18next/react-i18next/tree/master/example/react/public/locales)
@@ -41,13 +32,13 @@ i18n
   // init i18next
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
-    fallbackLng: "EN",
+    fallbackLng: "en",
     resources: languageRessources,
     ns: ["main"],
     defaultNS: "main",
     debug: false, // disables logging
     interpolation: {
-      escapeValue: false, // React/React Native already escape output; this was mangling dates & slashes
+      escapeValue: false, // React/React Native already escape output
     },
   });
 
