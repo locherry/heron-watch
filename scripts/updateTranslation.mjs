@@ -128,7 +128,7 @@ const removeExtraKeys = (refObj, currentObj) => {
 
 const updateTranslations = async () => {
     await fetchSupportedLanguages();
-    const dirs = getDirectories(translationDir).filter(e => e != translationRef)
+    const dirs = getDirectories(translationDir).filter(e => e !== translationRef)
     const refFiles = getFiles(translationDir + path.sep + translationRef)
 
     for (const refFile of refFiles) {
