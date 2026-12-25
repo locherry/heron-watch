@@ -1,4 +1,5 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { ColumnDef , Row } from "@tanstack/react-table";
+
 
 export interface TableFeatures {
   sorting?: boolean;
@@ -6,8 +7,6 @@ export interface TableFeatures {
   selection?: boolean;
   edition?: boolean;
 }
-
-import { Row } from "@tanstack/react-table";
 export interface BaseTableProps<T> extends ViewProps {
   data: T[];
   columns: ColumnDef<T>[];

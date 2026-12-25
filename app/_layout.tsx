@@ -2,8 +2,30 @@
 /*                Ignore specific deprecation warnings from dependencies      */
 /* -------------------------------------------------------------------------- */
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { LogBox } from "react-native";
+import { LogBox , Platform } from "react-native";
 import { useApplyUserPreferences } from "~/lib/hooks/useApplyUserPreferences";
+
+/* -------------------------------------------------------------------------- */
+/*                            Standard imports                                */
+/* -------------------------------------------------------------------------- */
+
+import { ThemeProvider } from "@react-navigation/native";
+import { PortalHost } from "@rn-primitives/portal";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import * as ScreenOrientation from "expo-screen-orientation";
+import { useColorScheme } from "nativewind";
+import * as React from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { ToastProvider } from "~/components/ui/toast";
+import "~/global.css";
+import { NAV_THEME } from "~/lib/theme";
+
+/* -------------------------------------------------------------------------- */
+/*              Import translations and i18n configuration                   */
+/*              i18n is bundled separately for localization support           */
+/* -------------------------------------------------------------------------- */
+import "../translations/i18n";
 
 LogBox.ignoreLogs([
   '"shadow*" style props are deprecated. Use "boxShadow".', // Ignore shadow* style deprecations
@@ -33,29 +55,6 @@ if (Platform.OS === "web") {
 
 /* Export ErrorBoundary for catching runtime errors in the navigation layout */
 export { ErrorBoundary } from "expo-router";
-
-/* -------------------------------------------------------------------------- */
-/*                            Standard imports                                */
-/* -------------------------------------------------------------------------- */
-
-import { ThemeProvider } from "@react-navigation/native";
-import { PortalHost } from "@rn-primitives/portal";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
-import * as ScreenOrientation from "expo-screen-orientation";
-import { useColorScheme } from "nativewind";
-import * as React from "react";
-import { Platform } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { ToastProvider } from "~/components/ui/toast";
-import "~/global.css";
-import { NAV_THEME } from "~/lib/theme";
-
-/* -------------------------------------------------------------------------- */
-/*              Import translations and i18n configuration                   */
-/*              i18n is bundled separately for localization support           */
-/* -------------------------------------------------------------------------- */
-import "../translations/i18n";
 
 /* -------------------------------------------------------------------------- */
 /*                            Setup React Query                               */

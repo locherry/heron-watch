@@ -12,7 +12,7 @@ export interface BSHandleProps extends BottomSheetHandleProps {
 
 //#region Vaul
 
-/* eslint-disable no-unused-vars */
+ 
 interface WithFadeFromProps {}
 interface WithoutFadeFromProps {}
 

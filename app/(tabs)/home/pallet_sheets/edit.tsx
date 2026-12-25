@@ -250,7 +250,7 @@ export default function EditPalletSheet() {
   useEffect(() => {
     if (alreadyPlacedQuantity != null) {
       const total = (
-        (alreadyPlacedQuantity.member ?? []) as Array<{ quantity?: number }>
+        (alreadyPlacedQuantity.member ?? []) as { quantity?: number }[]
       ).reduce((sum, qr) => sum + (qr.quantity ?? 0), 0);
       setPlacedQuantity(total); // always set, even when 0
       setQuantityInput(completeData?.quantity?.toString() ?? "");

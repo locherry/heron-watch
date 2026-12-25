@@ -63,7 +63,7 @@ export default function App() {
 
   useEffect(() => {
     let newStockQuantity = 0;
-    for (var value in errorsInput) {
+    for (let value in errorsInput) {
       if (errorsInput[value]?.toString() === "-") {
         newStockQuantity += 0;
       } else {

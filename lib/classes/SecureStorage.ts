@@ -212,9 +212,7 @@ export class SecureStorage {
    */
   static clear = async (): Promise<void> => {
     try {
-      const keys = Object.keys(DefaultSecureStorageData) as Array<
-        keyof SecureStorageData
-      >;
+      const keys = Object.keys(DefaultSecureStorageData) as (keyof SecureStorageData)[];
       await Promise.all(keys.map((key) => adapter.removeItem(key)));
       cache.clear();
       console.info("[SecureStorage] cleared all keys");
@@ -237,9 +235,7 @@ export class SecureStorage {
    * Call this once on app startup to warm the cache.
    */
   static preload = async (): Promise<void> => {
-    const keys = Object.keys(DefaultSecureStorageData) as Array<
-      keyof SecureStorageData
-    >;
+    const keys = Object.keys(DefaultSecureStorageData) as (keyof SecureStorageData)[];
     await Promise.all(keys.map((key) => SecureStorage.get(key)));
     console.info("[SecureStorage] preloaded all keys into cache");
   };
