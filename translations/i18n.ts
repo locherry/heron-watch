@@ -18,7 +18,8 @@ export const languageRessources = {
   es: { main: mainES },
 };
 
-
+// i18n.use is the documented plugin API; the named use export is a React-hook lookalike, so the rule's suggestion doesn't apply here.
+// eslint-disable-next-line import/no-named-as-default-member
 i18n
   // load translation using http -> see /public/locales (i.e. https://github.com/i18next/react-i18next/tree/master/example/react/public/locales)
   // learn more: https://github.com/i18next/i18next-http-backend
