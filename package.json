@@ -13,9 +13,10 @@
     "update:translations": "node ./scripts/updateTranslation.mjs",
     "update:ip": "node ./scripts/updateIpConfig.mjs",
     "update:openapi": "npx openapi-typescript http://localhost:8000/api/docs.json --output ./lib/swagger.ts",
-    "eas:deploy:preview": "NODE_ENV=production npx expo export --platform web && eas deploy",
-    "eas:deploy:test": "NODE_ENV=production npx expo export --platform web --clear && eas deploy --alias test",
-    "eas:deploy:prod": "NODE_ENV=production npx expo export --platform web && eas deploy --prod"
+    "export:web": "npx eas env:exec production 'NODE_ENV=production npx expo export --platform web --clear'",
+    "eas:deploy:preview": "npm run export:web && npx eas deploy",
+    "eas:deploy:test": "npm run export:web && npx eas deploy --alias test",
+    "eas:deploy:prod": "npm run export:web && npx eas deploy --prod"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
