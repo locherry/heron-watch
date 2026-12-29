@@ -1,5 +1,5 @@
 // Import translation files
-import mainEN from '../translations/EN/main.json';
+import mainEN from '../translations/en/main.json';
 
 // Declare module and extend types
 declare module 'i18next' {
