@@ -1,4 +1,3 @@
-import type { BottomSheetModal as BSModalType } from "@gorhom/bottom-sheet";
 import BottomSheet, {
   BottomSheetHandle as BSHandle,
   BottomSheetModal as BSModal,
@@ -53,8 +52,6 @@ const shadowStyles = StyleSheet.create({
 
 // ----------------------------------------------------------
 
-type BottomSheetModal = BSModalType;
-
 const BottomSheetModal = forwardRef<
   BSModal,
   BottomSheetProps & { children: React.ReactNode; isOpen?: boolean }
@@ -87,6 +84,8 @@ const BottomSheetModal = forwardRef<
     );
   },
 );
+
+BottomSheetModal.displayName = "BottomSheetModal";
 
 const BottomSheetView = cssInterop(BSView, {
   className: "style",

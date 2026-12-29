@@ -115,7 +115,7 @@ export function ActionTable(
       cell: ({ getValue }) => {
         const action_category = getValue<ActionRead["action_category"]>();
         const currentActionType = constants.actionTypes.find(
-          (actionType) => actionType.label == action_category.action_name,
+          (actionType) => actionType.label === action_category.action_name,
         );
         return (
           <Row gap={8}>

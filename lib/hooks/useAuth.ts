@@ -11,13 +11,13 @@ export function useAuth() {
 
   React.useEffect(() => {
     SecureStorage.get("userSession").then((session) => {
-      if (session == null || session.id == 0) {
+      if (session == null || session.id === 0) {
         router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
       } else {
         setIsAuthenticated(true);
       }
     });
-  }, []);
+  }, [pathname, router]);
 
   return isAuthenticated;
 }

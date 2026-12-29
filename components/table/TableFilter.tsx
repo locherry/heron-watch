@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from "lucide-react-native";
 import {
+  type ComponentRef,
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -64,76 +64,59 @@ type TableFilterProps = {
 };
 
 function useStockAutocomplete(stockMembers: StockRead[]) {
-  const [filteredProductCodes, setFilteredProductCodes] = useState<StockRead[]>(
-    [],
-  );
-  const [filteredBatchNumbers, setFilteredBatchNumbers] = useState<StockRead[]>(
-    [],
-  );
+  // Search inputs, set by the event handlers
+  const [productSearch, setProductSearch] = useState("");
+  const [batchFilter, setBatchFilter] = useState<{
+    productCode: string;
+    text: string;
+  } | null>(null);
 
-  useEffect(() => {
+  // Derived from the data and the search text, so no effect is needed
+  const filteredProductCodes = useMemo(() => {
     const seen = new Set<string>();
-    setFilteredProductCodes(
-      stockMembers.filter((s) => {
-        const code = s.product?.product_code ?? "";
-        if (seen.has(code)) return false;
-        seen.add(code);
-        return true;
-      }),
-    );
-    setFilteredBatchNumbers(stockMembers);
-  }, [stockMembers]);
+    return stockMembers.filter((s) => {
+      const code = s.product?.product_code ?? "";
+      if (seen.has(code) || !code.includes(productSearch)) return false;
+      seen.add(code);
+      return true;
+    });
+  }, [stockMembers, productSearch]);
 
-  const filterProductCodes = (text: string) => {
+  const filteredBatchNumbers = useMemo(() => {
+    // Before any search, every stock row is a batch option
+    if (!batchFilter) return stockMembers;
     const seen = new Set<string>();
-    setFilteredProductCodes(
-      stockMembers.filter((s) => {
-        const code = s.product?.product_code ?? "";
-        if (seen.has(code) || !code.includes(text)) return false;
-        seen.add(code);
-        return true;
-      }),
-    );
-  };
-
-  const filterBatchNumbers = (productCode: string, text = "") => {
-    const seen = new Set<string>();
-    setFilteredBatchNumbers(
-      stockMembers.filter((s) => {
-        const batch = s.batch_number ?? "";
-        if (seen.has(batch) || !batch.includes(text)) return false;
-        if (productCode && s.product?.product_code !== productCode)
-          return false;
-        seen.add(batch);
-        return true;
-      }),
-    );
-  };
+    return stockMembers.filter((s) => {
+      const batch = s.batch_number ?? "";
+      if (seen.has(batch) || !batch.includes(batchFilter.text)) return false;
+      if (
+        batchFilter.productCode &&
+        s.product?.product_code !== batchFilter.productCode
+      )
+        return false;
+      seen.add(batch);
+      return true;
+    });
+  }, [stockMembers, batchFilter]);
 
   return {
     filteredProductCodes,
     filteredBatchNumbers,
-    filterProductCodes,
-    filterBatchNumbers,
+    filterProductCodes: (text: string) => setProductSearch(text),
+    filterBatchNumbers: (productCode: string, text = "") =>
+      setBatchFilter({ productCode, text }),
   };
 }
 
 export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
   (
-    {
-      sortOptions,
-      defaultValue,
-      stockCategory,
-      onApply,
-      onReset,
-      showTriggerButton = true,
-    },
+    { defaultValue, stockCategory, onApply, onReset, showTriggerButton = true },
     ref,
   ) => {
     const [t] = useTranslation();
     const { isSmallWidth } = useBreakpoint();
 
-    const sheetRef = useRef<BottomSheetModal>(null);
+    const sheetRef = useRef<ComponentRef<typeof BottomSheetModal>>(null);
 
     const [startDate, setStartDate] = useState<Date | undefined>(
       defaultValue?.startDate,
@@ -157,7 +140,6 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
     const selectedActionType = constants.actionTypes.find(
       (o) => String(o.value) === actionCategoryId,
     );
-    const selectedSortOption = sortOptions.find((o) => o.value === sortBy);
 
     /* ------------------------------ Stock data ------------------------------ */
 
@@ -243,6 +225,7 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
       defaultValue?.batchNumber
     );
     const Wrapper = isSmallWidth ? Column : Row;
+
     return (
       <>
         {showTriggerButton && (
@@ -287,6 +270,7 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
                 </Column>
               </Row>
             </Column>
+
             {/* ── Action type ───────────────────────────────────── */}
             <Column gap={4} className={cn("flex-1", !isSmallWidth && "w-1/2")}>
               <Label>{capitalizeFirst(t("actions.actionType"))}</Label>
@@ -336,9 +320,10 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
                 </SelectContent>
               </Select>
             </Column>
-            {/* ── Product code / Batch Number ──────────────────────────────────────────────── */}
+
+            {/* ── Product code / Batch Number ──────────────────────────────── */}
             <Wrapper gap={8} className="mt-2">
-              {/* ── Product code ──────────────────────────────────────────────── */}
+              {/* ── Product code ──────────────────────────────────────────── */}
               <View className="z-20 flex-1">
                 <Label>{capitalizeFirst(t("actions.productCode"))}</Label>
                 <AutocompleteInput
@@ -353,7 +338,7 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
                 />
               </View>
 
-              {/* ── Batch number ──────────────────────────────────────────────── */}
+              {/* ── Batch number ──────────────────────────────────────────── */}
               <View className="z-10 flex-1">
                 <Label>{capitalizeFirst(t("actions.batchNumber"))}</Label>
                 <AutocompleteInput
@@ -369,7 +354,7 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
               </View>
             </Wrapper>
 
-            {/* ── Reset/Apply buttons ─────────────────────────────────────── */}
+            {/* ── Reset/Apply buttons ─────────────────────────────────── */}
             <Row gap={8} className="mt-2 pb-4">
               <Button
                 variant="outline"
@@ -388,3 +373,5 @@ export const TableFilter = forwardRef<TableFilterHandle, TableFilterProps>(
     );
   },
 );
+
+TableFilter.displayName = "TableFilter";

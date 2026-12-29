@@ -30,15 +30,11 @@ const RootView: React.FC<RootViewProps> = ({
 
   return (
     <View
-      className={cn(
-        "flex-1 items-center bg-background",
-        className
-      )}
+      className={cn("flex-1 items-center bg-background", className)}
+      style={paddingStyle}
       {...rest}
     >
-      <View className={cn("flex-1 w-full h-full p-4 mx-4")}>
-        {children}
-      </View>
+      <View className={cn("flex-1 w-full h-full p-4 mx-4")}>{children}</View>
     </View>
   );
 };

@@ -30,7 +30,7 @@ export function ProductTable({ ...props }: ProductTableProps) {
         header: () => capitalizeFirst(t("product.productSpecificity")),
       },
     ],
-    [],
+    [t],
   );
 
   return (

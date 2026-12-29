@@ -2,7 +2,6 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { BaseTableProps } from "~/@types/table";
 import { UserRead } from "~/@types/user";
-import { useFormatDate } from "~/lib/hooks/useFormatDate";
 import { capitalizeFirst } from "~/lib/utils";
 import { BaseTable } from "./BaseTable";
 
@@ -17,7 +16,6 @@ export function UserTable({
   ...props
 }: UserTableProps) {
   const [t] = useTranslation();
-  const formatDate = useFormatDate();
 
   const columns: ColumnDef<UserRead>[] = [
     {

@@ -64,7 +64,7 @@ export function ErrorsAccordion({
                 />
               </AccordionContent>
             </AccordionItem>
-            {index != nb_items - 1 ? <Separator /> : <></>}
+            {index !== nb_items - 1 ? <Separator /> : <></>}
           </>
         )}
       />

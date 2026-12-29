@@ -145,7 +145,7 @@ function Button({
             as={icon}
             size={size === "sm" ? 16 : 20}
             className={cn(
-              variant == "outline" && "text-foreground",
+              variant === "outline" && "text-foreground",
               variant !== "outline" && "text-background",
               !isIconOnly && "mr-2",
             )}

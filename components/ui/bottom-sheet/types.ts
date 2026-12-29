@@ -1,8 +1,8 @@
 //#region Gorhom Bottom Sheet
 
 import {
-    BottomSheetProps as BSProps,
-    BottomSheetHandleProps,
+  BottomSheetProps as BSProps,
+  BottomSheetHandleProps,
 } from "@gorhom/bottom-sheet";
 
 export interface BSHandleProps extends BottomSheetHandleProps {
@@ -12,11 +12,7 @@ export interface BSHandleProps extends BottomSheetHandleProps {
 
 //#region Vaul
 
- 
-interface WithFadeFromProps {}
-interface WithoutFadeFromProps {}
-
-interface DialogProps extends WithFadeFromProps, WithoutFadeFromProps {
+interface DialogProps {
   activeSnapPoint?: number | string | null;
   setActiveSnapPoint?: (snapPoint: number | string | null) => void;
   children?: React.ReactNode;

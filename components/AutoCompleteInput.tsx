@@ -1,5 +1,5 @@
 import { Portal } from "@rn-primitives/portal";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, TextInputProps, TouchableOpacity, View } from "react-native";
 import { measure, useAnimatedRef } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
@@ -63,17 +63,20 @@ export function AutocompleteInput<T extends { label: string; value: string }>({
     scheduleOnUI(updateDropdownPosition);
   };
 
-  const closeDropdown = () => {
+  const closeDropdown = useCallback(() => {
     isPointerOverDropdown.current = false;
     setIsOpen(false);
     setDropdownPos(null);
     setHighlightedIndex(-1);
-  };
+  }, []);
 
-  const handleSelect = (item: T) => {
-    onSelect(item);
-    closeDropdown();
-  };
+  const handleSelect = useCallback(
+    (item: T) => {
+      onSelect(item);
+      closeDropdown();
+    },
+    [onSelect, closeDropdown],
+  );
 
   const handleBlur = () => {
     if (Platform.OS === "web") {
@@ -119,7 +122,7 @@ export function AutocompleteInput<T extends { label: string; value: string }>({
 
     window.addEventListener("keydown", handleKeyDown, true); // capture = true
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [handleSelect, isOpen, data, highlightedIndex]);
+  }, [handleSelect, closeDropdown, isOpen, data, highlightedIndex]);
 
   return (
     <View ref={animatedInputRef} style={containerStyle}>

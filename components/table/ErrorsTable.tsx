@@ -38,7 +38,7 @@ export function ErrorsTable({
     setFixedWidth(event.nativeEvent.layout.width);
   };
 
-  const { data, isLoading, isError } = useFetchQuery(
+  const { data, isLoading } = useFetchQuery(
     "/api/known_errors",
     "get",
     {

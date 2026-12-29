@@ -77,6 +77,7 @@ export function useTableLogic<T>({
   );
 
   // --- Create the table instance ---
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table returns unmemoizable functions; compiler skip is expected
   const tableInstance = useReactTable({
     data,
     columns: filteredColumns,
