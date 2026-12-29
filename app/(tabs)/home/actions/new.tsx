@@ -42,6 +42,7 @@ export default function NewAction() {
           submitLabel={capitalizeFirst(t("common.save"))}
           onCancel={() => router.back()}
           onSubmit={(values) => {
+            if (!values.expire_at) return;
             const payload = {
               product_code: values.product_code,
               batch_number: values.batch_number,
@@ -51,9 +52,11 @@ export default function NewAction() {
               transaction_code: values.transaction_code || undefined,
               comment: values.comment || undefined,
             };
-            actionToEdit
-              ? editAction(actionToEdit.id, payload)
-              : addAction(payload);
+            if (actionToEdit) {
+              editAction(actionToEdit.id, payload);
+            } else {
+              addAction(payload);
+            }
             router.replace("/home/actions/drafts");
           }}
         />

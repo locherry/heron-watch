@@ -5,7 +5,7 @@ import {
   Pencil,
   Trash,
 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -47,14 +47,10 @@ function SheetRow({
   placeholder,
   onChangeText,
   rowNameWidth,
-  rowsHeight,
   bordersEnabled = true,
   isLoading = false,
   classNameText = "",
 }: SheetRowProps) {
-  const [t] = useTranslation();
-  const formatDate = useFormatDate();
-
   return (
     <Row
       className={cn(bordersEnabled && "border-b-2 border-[hsl(var(--border))]")}
@@ -117,54 +113,45 @@ export default function EditPalletSheet() {
     rowsHeight: Math.round(height / 12),
   };
 
-  //Variable that stocks user's inputs in pallet sheet
-
-  const [quantityInput, setQuantityInput] = useState<string>("");
-
-  //State depending constants
-  const [isDataFetched, setIsDataFetched] = useState(false);
-  const [completeData, setCompleteData] = useState<any>([]);
-  const [stockData, setStockData] = useState<any>([]);
-  const [placedQuantity, setPlacedQuantity] = useState<number>(0);
+  // The only state: which sheet is selected, and what the user typed.
+  // Everything else is derived from the queries below.
   const [qrId, setQrId] = useState<undefined | number>(alreadySetQrId);
+  const [quantityOverride, setQuantityOverride] = useState<string | null>(null);
   const [isQuantityInputInvalid, setIsQuantityInputInvalid] = useState(false);
 
-  let {
-    data: palletCompleteData = [],
-    isLoading: isNewDataLoading = false,
-    error: newDataError,
-  } = useFetchQuery(
-    "/api/qr_codes/{id}",
-    "get",
-    {
-      path: { id: (qrId ?? 0).toString() },
-    },
-    undefined,
-    qrId ? true : false,
-  );
+  const { data: palletCompleteData = [], isLoading: isNewDataLoading = false } =
+    useFetchQuery(
+      "/api/qr_codes/{id}",
+      "get",
+      {
+        path: { id: (qrId ?? 0).toString() },
+      },
+      undefined,
+      qrId ? true : false,
+    );
 
-  let {
-    data: alreadyPlacedQuantity = null,
-    isLoading: isLoadingPlacedQuantity = false,
-    error: placedQuantityError = false,
-  } = useFetchQuery(
+  // A sheet is loaded once the query returns an object (not the [] default)
+  const isDataFetched =
+    !!palletCompleteData && !Array.isArray(palletCompleteData);
+  const completeData: any = isDataFetched ? palletCompleteData : [];
+
+  const { data: alreadyPlacedQuantity = null } = useFetchQuery(
     "/api/qr_codes",
     "get",
     {
       query: {
         stock_category: stockCategory,
-        product_code: completeData.product_code,
-        batch_number: completeData.batch_number,
+        product_code: completeData?.product_code,
+        batch_number: completeData?.batch_number,
       },
     },
     undefined,
     isDataFetched,
   );
 
-  let {
+  const {
     data: productStockQuantity = null,
-    isLoading: productStockIsLoading = false,
-    isError: productStockIsError = false,
+    isLoading: productStockIsLoading,
   } = useFetchQuery(
     "/api/stock/current_stock",
     "get",
@@ -179,6 +166,29 @@ export default function EditPalletSheet() {
     isDataFetched,
   );
 
+  // Derived values, replacing the effects that used to copy them into state
+  const stockData: any = productStockQuantity?.member?.[0] ?? [];
+
+  const placedQuantity =
+    alreadyPlacedQuantity != null
+      ? (
+          (alreadyPlacedQuantity.member ?? []) as { quantity?: number }[]
+        ).reduce((sum, qr) => sum + (qr.quantity ?? 0), 0)
+      : 0;
+
+  // Before the user types, show the sheet's own quantity once it is loaded
+  const defaultQuantity =
+    alreadyPlacedQuantity != null
+      ? (completeData?.quantity?.toString() ?? "")
+      : "";
+  const quantityInput = quantityOverride ?? defaultQuantity;
+
+  // Clearing the selected sheet disables the queries and empties every derived value
+  const resetSheet = () => {
+    setQrId(undefined);
+    setQuantityOverride(null);
+  };
+
   const handleModifyData = () => {
     if (isDataFetched && quantityInput) {
       modifyQrData(
@@ -187,20 +197,12 @@ export default function EditPalletSheet() {
           body: { quantity: Number(quantityInput) },
         },
         {
-          onSuccess: () => {
-            setQrId(undefined);
-            setIsDataFetched(false);
-          },
           onError: (error) => {
             console.log(error.message);
           },
         },
       );
-      setQuantityInput("");
-      setIsDataFetched(false);
-      setPlacedQuantity(0);
-      setCompleteData([]);
-      setStockData([]);
+      resetSheet();
     } else if (!quantityInput) {
       setIsQuantityInputInvalid(true);
     }
@@ -221,41 +223,9 @@ export default function EditPalletSheet() {
           },
         },
       );
-      setQuantityInput("");
-      setIsDataFetched(false);
-      setPlacedQuantity(0);
-      setCompleteData([]);
-      setStockData([]);
+      resetSheet();
     }
   };
-
-  useEffect(() => {
-    if (palletCompleteData && !Array.isArray(palletCompleteData)) {
-      setCompleteData(palletCompleteData);
-      setIsDataFetched(true);
-    }
-  }, [
-    Array.isArray(palletCompleteData) ? undefined : palletCompleteData?.["@id"],
-  ]);
-
-  useEffect(() => {
-    if (
-      productStockQuantity != null &&
-      (productStockQuantity.member?.length ?? 0) > 0
-    ) {
-      setStockData(productStockQuantity.member![0]);
-    }
-  }, [productStockQuantity?.totalItems]);
-
-  useEffect(() => {
-    if (alreadyPlacedQuantity != null) {
-      const total = (
-        (alreadyPlacedQuantity.member ?? []) as { quantity?: number }[]
-      ).reduce((sum, qr) => sum + (qr.quantity ?? 0), 0);
-      setPlacedQuantity(total); // always set, even when 0
-      setQuantityInput(completeData?.quantity?.toString() ?? "");
-    }
-  }, [alreadyPlacedQuantity?.totalItems]);
 
   const remaining = (stockData?.quantity ?? 0) - placedQuantity;
   const projected = remaining - (Number(quantityInput || 0) - placedQuantity);
@@ -367,9 +337,7 @@ export default function EditPalletSheet() {
                 label={t("addPalletSheet.quantity")}
                 value={quantityInput}
                 placeholder={completeData?.quantity?.toString()}
-                onChangeText={(text) => {
-                  setQuantityInput(text);
-                }}
+                onChangeText={(text) => setQuantityOverride(text)}
                 rowNameWidth={rowNameWidth}
                 rowsHeight={rowsHeight}
                 bordersEnabled={false} // last item so no borders

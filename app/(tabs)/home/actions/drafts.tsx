@@ -46,7 +46,7 @@ export default function DraftActions() {
 
   React.useEffect(() => {
     if (paramStockCategory) setStockCategory(paramStockCategory);
-  }, [paramStockCategory]);
+  }, [paramStockCategory, setStockCategory]);
 
   const handleSave = () => {
     if (actions.length === 0) return;

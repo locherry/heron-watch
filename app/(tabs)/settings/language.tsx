@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "~/components/Header";
 import RootView from "~/components/layout/RootView";
@@ -70,7 +70,7 @@ export default function LanguageSettings() {
   };
 
   const selectedOption = constants.languageOptions.find(
-    (value) => value.value == selectedLanguage,
+    (value) => value.value === selectedLanguage,
   );
 
   return (

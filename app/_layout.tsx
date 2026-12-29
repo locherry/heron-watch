@@ -2,7 +2,7 @@
 /*                Ignore specific deprecation warnings from dependencies      */
 /* -------------------------------------------------------------------------- */
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { LogBox , Platform } from "react-native";
+import { LogBox, Platform } from "react-native";
 import { useApplyUserPreferences } from "~/lib/hooks/useApplyUserPreferences";
 
 /* -------------------------------------------------------------------------- */
@@ -67,7 +67,7 @@ export default function RootLayout() {
   const hasMounted = React.useRef(false);
 
   // Custom hook to get and set the color scheme from nativewind or other source
-  const { colorScheme, setColorScheme } = useColorScheme();
+  const { colorScheme } = useColorScheme();
 
   // State to track whether color scheme is loaded before rendering UI
   const [isColorSchemeLoaded, setIsColorSchemeLoaded] = React.useState(false);
@@ -110,7 +110,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         {/* Provide navigation theme based on current color scheme */}
         <ThemeProvider
-          value={colorScheme == "dark" ? NAV_THEME.dark : NAV_THEME.light}
+          value={colorScheme === "dark" ? NAV_THEME.dark : NAV_THEME.light}
         >
           <BottomSheetModalProvider>
             {/* Render the navigation stack with header hidden */}

@@ -17,15 +17,11 @@ export default function ErrorMenu() {
   };
 
   //Fetch different products
-  const { data, isLoading, isError } = useFetchQuery(
-    "/api/known_errors",
-    "get",
-    {
-      query: {
-        stock_category: stockCategory,
-      },
+  const { data } = useFetchQuery("/api/known_errors", "get", {
+    query: {
+      stock_category: stockCategory,
     },
-  );
+  });
   return (
     <RootView>
       <Header

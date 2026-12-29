@@ -265,7 +265,7 @@ export default function NewUser() {
                     key={role}
                   >
                     <ToggleGroupIcon
-                      as={role == "ROLE_ADMIN" ? Shield : User}
+                      as={role === "ROLE_ADMIN" ? Shield : User}
                     />
                     <Text>{capitalizeFirst(t(`user.${role}`))}</Text>
                   </ToggleGroupItem>
@@ -311,7 +311,7 @@ export default function NewUser() {
           <FormField label={capitalizeFirst(t("user.preferences.language"))}>
             <Select
               value={constants.languageOptions.find(
-                (value) => value.value == form.preferences.language,
+                (value) => value.value === form.preferences.language,
               )}
               onValueChange={(v) => setPreference("language", v?.value as "en")}
             >

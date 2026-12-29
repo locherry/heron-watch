@@ -25,23 +25,41 @@ import { SecureStorage, SecureStorageData } from "~/lib/classes/SecureStorage";
 import { useFetchMutation } from "~/lib/hooks/useFetchMutation";
 import { capitalizeFirst } from "~/lib/utils";
 
+type Role = "ROLE_USER" | "ROLE_ADMIN";
+type Session = SecureStorageData["userSession"];
+
+const primaryRole = (roles: Role[] | undefined): Role =>
+  roles?.includes("ROLE_ADMIN") ? "ROLE_ADMIN" : "ROLE_USER";
+
 export default function ProfileSettings() {
   const [t] = useTranslation();
 
-  const [userSession, setUserSession] = useState<
-    SecureStorageData["userSession"] | null
-  >(null);
-  const [originalUserSession, setOriginalUserSession] = useState<
-    SecureStorageData["userSession"] | null
-  >(null);
-  const [lastName, setLastName] = useState(userSession?.lastName || "");
-  const [firstName, setFirstName] = useState(userSession?.firstName || "");
-  const [email, setEmail] = useState(userSession?.email || "");
-  const primaryRole = (roles: ("ROLE_USER" | "ROLE_ADMIN")[] | undefined) =>
-    roles?.includes("ROLE_ADMIN") ? "ROLE_ADMIN" : "ROLE_USER";
-  const [role, setRole] = useState(primaryRole(userSession?.roles));
+  const [originalUserSession, setOriginalUserSession] =
+    useState<Session | null>(null);
+  const [lastName, setLastName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<Role>("ROLE_USER");
   const [isEditing, setIsEditing] = useState(false);
   const { mutate: updateUser } = useFetchMutation("/api/users/me", "patch");
+
+  // Load the stored session once, and fill the form fields in the same step
+  useEffect(() => {
+    let cancelled = false;
+
+    SecureStorage.get("userSession").then((session) => {
+      if (cancelled || !session) return;
+      setOriginalUserSession(session);
+      setLastName(session.lastName);
+      setFirstName(session.firstName);
+      setEmail(session.email);
+      setRole(primaryRole(session.roles));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = () => {
     updateUser(
@@ -54,7 +72,6 @@ export default function ProfileSettings() {
       },
       {
         onSuccess: () => {
-          console.log("success");
           // Update stored session with new values
           SecureStorage.get("userSession").then((session) => {
             if (session) {
@@ -112,35 +129,10 @@ export default function ProfileSettings() {
     }
   };
 
-  type Option = {
-    value: "ROLE_USER" | "ROLE_ADMIN";
-    label: string;
-  };
-
-  const ROLE_OPTIONS: Option[] = [
+  const ROLE_OPTIONS: { value: Role; label: string }[] = [
     { value: "ROLE_ADMIN", label: capitalizeFirst(t("user.ROLE_ADMIN")) },
     { value: "ROLE_USER", label: capitalizeFirst(t("user.ROLE_USER")) },
   ];
-
-  useEffect(() => {
-    if (!userSession) {
-      SecureStorage.get("userSession").then((userSession) => {
-        if (userSession) {
-          setUserSession(userSession);
-          setOriginalUserSession(userSession);
-        }
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    if (userSession) {
-      setLastName(userSession.lastName);
-      setFirstName(userSession.firstName);
-      setEmail(userSession.email);
-      setRole(primaryRole(userSession.roles));
-    }
-  }, [userSession]);
 
   return (
     <RootView>
@@ -190,22 +182,15 @@ export default function ProfileSettings() {
       <Select
         className="mb-4"
         onValueChange={(option) =>
-          setRole(
-            (option?.value as ("ROLE_USER" | "ROLE_ADMIN") | undefined) ??
-              "ROLE_USER",
-          )
+          setRole((option?.value as Role | undefined) ?? "ROLE_USER")
         }
         value={ROLE_OPTIONS.find((option) => option.value === role)}
-        defaultValue={ROLE_OPTIONS.find(
-          (option) => option.value === primaryRole(userSession?.roles),
-        )}
       >
         <SelectTrigger className="w-full" disabled={!isEditing}>
           <SelectValue
             placeholder={
-              ROLE_OPTIONS.find(
-                (option) => option.value === primaryRole(userSession?.roles),
-              )?.label || capitalizeFirst(t("user.role"))
+              ROLE_OPTIONS.find((option) => option.value === role)?.label ??
+              capitalizeFirst(t("user.role"))
             }
           />
         </SelectTrigger>

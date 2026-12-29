@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { StockCategory, StockSortState } from "~/@types/stock";
@@ -34,10 +34,16 @@ export default function ViewStocks() {
 
   const [page, setPage] = useState(1);
 
-  // Reset page when category, date, or sorting changes
-  useEffect(() => {
+  // Reset page in the handlers that change filters, not in an effect
+  const changeDate = (next: Date | undefined) => {
+    setDate(next ?? new Date());
     setPage(1);
-  }, [stockCategory, date, sorting]);
+  };
+
+  const changeSorting = (next: StockSortState | null) => {
+    setSorting(next);
+    setPage(1);
+  };
 
   const { data, isLoading, isError, error } = useFetchQuery(
     "/api/stock/current_stock",
@@ -93,7 +99,7 @@ export default function ViewStocks() {
           className={Platform.OS !== "web" ? "flex-1" : ""}
           placeholder={t("Select a date")}
           value={date}
-          onChange={(date) => setDate(date as Date)}
+          onChange={changeDate}
         />
       </Row>
 
@@ -101,7 +107,7 @@ export default function ViewStocks() {
         className="z-0"
         data={data?.["member"] ?? []}
         sorting={sorting}
-        onSortingChange={setSorting}
+        onSortingChange={changeSorting}
         page={page}
         totalPages={totalPages || 1}
         onPageChange={setPage}

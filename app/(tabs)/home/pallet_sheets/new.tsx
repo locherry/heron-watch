@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { ArrowBigRightDash } from "lucide-react-native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -46,8 +46,6 @@ function SheetRow({
   isError = false,
   isLoading = false,
 }: SheetRowProps) {
-  const [t] = useTranslation();
-
   return (
     <Row
       className={cn(bordersEnabled && "border-b-2 border-[hsl(var(--border))]")}
@@ -95,8 +93,13 @@ export default function NewPalletSheet() {
     rowsHeight: Math.round(height / 12),
   };
 
+  // --- User input (the only real state, besides selection flags) ---
   const [product_code_value, setProductCodeValue] = useState("");
   const [batch_number_value, setbatchNumberValue] = useState("");
+  const [dynamic_product_code_value, setDynamicProductCodeValue] = useState("");
+  const [dynamic_batch_number_value, setDynamicbatchNumberValue] = useState("");
+  const [isProductCodeSelected, setIsProductCodeSelected] = useState(false);
+  const [isbatchNumberSelected, setIsbatchNumberSelected] = useState(false);
 
   const [originInput, setOriginInput] = useState<string | undefined>(undefined);
   const [clientInput, setClientInput] = useState<string | undefined>(undefined);
@@ -104,33 +107,18 @@ export default function NewPalletSheet() {
     undefined,
   );
 
-  let { data, error, isLoading, isError } = useFetchQuery(
-    "/api/stock/current_stock",
-    "get",
-    {
-      query: {
-        stock_category: stockCategory,
-      },
+  // --- Queries ---
+  const { data, isLoading } = useFetchQuery("/api/stock/current_stock", "get", {
+    query: {
+      stock_category: stockCategory,
     },
-  );
+  });
 
-  const [filteredData, setFilteredData] = useState<StockRead[]>(
-    data?.member ?? [],
-  );
-  const [dynamic_product_code_value, setDynamicProductCodeValue] = useState("");
-  const [dynamic_batch_number_value, setDynamicbatchNumberValue] = useState("");
-  const [isProductCodeSelected, setIsProductCodeSelected] = useState(false);
-  const [isbatchNumberSelected, setIsbatchNumberSelected] = useState(false);
-  const [isProductCodeFocus, setIsProductCodeFocus] = useState(true);
-  const [isbatchNumberFocus, setIsbatchNumberFocus] = useState(true);
-  const [completeData, setCompleteData] = useState<StockRead | null>(null);
-  const [placedQuantity, setPlacedQuantity] = useState<number>(0);
-  const [isQuantityError, setIsQuantityError] = useState<boolean>(false);
+  const members = useMemo(() => (data?.member as StockRead[]) ?? [], [data]);
 
-  let {
+  const {
     data: alreadyPlacedQuantity,
     isLoading: isLoadingPlacedQuantity = false,
-    error: placedQuantityError,
   } = useFetchQuery(
     "/api/qr_codes",
     "get",
@@ -145,113 +133,74 @@ export default function NewPalletSheet() {
     isProductCodeSelected && isbatchNumberSelected,
   );
 
-  useEffect(() => {
+  // --- Derived values (replace the effects that used to copy them into state) ---
+
+  // Autocomplete options, depending on which fields are already selected
+  const filteredData = useMemo(() => {
     if (!isProductCodeSelected && !isbatchNumberSelected) {
-      if (data?.member !== undefined) {
-        const seen = new Set<string>();
-        const filteredResult = (data.member as StockRead[]).filter((line) => {
-          const code = line.product?.product_code ?? "";
-          if (seen.has(code) || !code.includes(dynamic_product_code_value))
-            return false;
-          seen.add(code);
-          return true;
-        });
-        setFilteredData(filteredResult);
-      }
+      const seen = new Set<string>();
+      return members.filter((line) => {
+        const code = line.product?.product_code ?? "";
+        if (seen.has(code) || !code.includes(dynamic_product_code_value))
+          return false;
+        seen.add(code);
+        return true;
+      });
     }
-  }, [dynamic_product_code_value]);
-
-  useEffect(() => {
-    if (!isbatchNumberSelected && isProductCodeSelected) {
-      if (data?.member !== undefined) {
-        const filteredResult = (data.member as StockRead[]).filter(
-          (line) =>
-            line.product?.product_code === product_code_value &&
-            line.batch_number?.includes(dynamic_batch_number_value),
-        );
-        setFilteredData(filteredResult);
-      }
-    }
-  }, [dynamic_batch_number_value, product_code_value, isProductCodeSelected]);
-
-  useEffect(() => {
-    if (isProductCodeSelected && isbatchNumberSelected && data?.member) {
-      const found = (data.member as StockRead[]).find(
+    if (isProductCodeSelected && !isbatchNumberSelected) {
+      return members.filter(
         (line) =>
           line.product?.product_code === product_code_value &&
-          line.batch_number === batch_number_value,
+          line.batch_number?.includes(dynamic_batch_number_value),
       );
-      setCompleteData(found ?? null);
-    } else {
-      setCompleteData(null);
     }
+    return members.filter(
+      (line) =>
+        line.product?.product_code === product_code_value &&
+        line.batch_number === batch_number_value,
+    );
   }, [
+    members,
     isProductCodeSelected,
     isbatchNumberSelected,
+    dynamic_product_code_value,
+    dynamic_batch_number_value,
     product_code_value,
     batch_number_value,
-    data,
   ]);
 
-  useEffect(() => {
-    if (alreadyPlacedQuantity && alreadyPlacedQuantity.member?.length > 0) {
-      const total = (
-        alreadyPlacedQuantity.member as { quantity?: number }[]
-      ).reduce((sum, qr) => sum + (qr.quantity ?? 0), 0);
-      setPlacedQuantity(total);
-    } else {
-      setPlacedQuantity(0);
-    }
-  }, [alreadyPlacedQuantity]);
+  // The selected stock row, once both product code and batch are chosen
+  const completeData: StockRead | null =
+    isProductCodeSelected && isbatchNumberSelected
+      ? (members.find(
+          (line) =>
+            line.product?.product_code === product_code_value &&
+            line.batch_number === batch_number_value,
+        ) ?? null)
+      : null;
 
-  useEffect(() => {
-    setFilteredData((data?.member as StockRead[]) ?? []);
-  }, [data]);
+  const placedQuantity = (
+    (alreadyPlacedQuantity?.member ?? []) as { quantity?: number }[]
+  ).reduce((sum, qr) => sum + (qr.quantity ?? 0), 0);
 
-  useEffect(() => {
-    if (completeData) {
-      if ((completeData.quantity ?? 0) - (Number(quantityInput) ?? 0) < 0) {
-        setIsQuantityError(true);
-      } else {
-        setIsQuantityError(false);
-      }
-    }
-  }, [quantityInput]);
+  const isQuantityError =
+    completeData !== null &&
+    (completeData.quantity ?? 0) - (Number(quantityInput) ?? 0) < 0;
 
-  const isSelectingProductCode = useRef(false);
-  const isSelectingBatchNumber = useRef(false);
+  // --- Handlers ---
+  const handleProductCodeSelect = (stock: StockRead) => {
+    const code = stock.product?.product_code ?? "";
+    setProductCodeValue(code);
+    setIsProductCodeSelected(true);
+    setDynamicProductCodeValue(code);
+  };
 
-  const handleProductCodeSelect = useCallback(
-    (stock: StockRead) => {
-      const code = stock.product?.product_code ?? "";
-      setProductCodeValue(code);
-      setIsProductCodeSelected(true);
-      setDynamicProductCodeValue(code);
-      setIsProductCodeFocus(true);
-      setFilteredData(
-        ((data?.member as StockRead[]) ?? []).filter(
-          (line) => line.product?.product_code === code,
-        ),
-      );
-    },
-    [data],
-  );
-
-  const handleBatchNumberSelect = useCallback(
-    (stock: StockRead) => {
-      const batch = stock.batch_number ?? "";
-      setbatchNumberValue(batch);
-      setIsbatchNumberSelected(true);
-      setDynamicbatchNumberValue(batch);
-      setIsbatchNumberFocus(true);
-      setFilteredData(
-        ((data?.member as StockRead[]) ?? []).filter(
-          (line) => line.batch_number === batch,
-        ),
-      );
-    },
-    [data],
-  );
+  const handleBatchNumberSelect = (stock: StockRead) => {
+    const batch = stock.batch_number ?? "";
+    setbatchNumberValue(batch);
+    setIsbatchNumberSelected(true);
+    setDynamicbatchNumberValue(batch);
+  };
 
   return (
     <RootView disableInsets={{ left: true }}>
@@ -294,7 +243,7 @@ export default function NewPalletSheet() {
                     {capitalizeFirst(t("addPalletSheet.selectAProduct"))}
                   </Text>
                 )}
-                {quantityInput !== "" && quantityInput != undefined ? (
+                {quantityInput !== "" && quantityInput !== undefined ? (
                   <>
                     <Icon as={ArrowBigRightDash} size={30} />
                     <Text
@@ -342,18 +291,17 @@ export default function NewPalletSheet() {
                   setDynamicProductCodeValue(text ?? "");
                   setIsProductCodeSelected(false);
                 }}
-                onSelect={(item) =>
-                  handleProductCodeSelect(
-                    filteredData.find(
-                      (s) => s.product?.product_code === item.value,
-                    )!,
-                  )
-                }
+                onSelect={(item) => {
+                  const stock = filteredData.find(
+                    (s) => s.product?.product_code === item.value,
+                  );
+                  if (stock) handleProductCodeSelect(stock);
+                }}
                 placeholder={t("actions.productCode")}
               />
             </Row>
 
-            {/* Batch NUMBER AUTOCOMPLETE */}
+            {/* BATCH NUMBER AUTOCOMPLETE */}
             <Row className="w-full justify-between mb-2 z-10">
               <Label className="text-base">
                 {capitalizeFirst(t("actions.batchNumber"))}
@@ -371,11 +319,12 @@ export default function NewPalletSheet() {
                   }
                   setDynamicbatchNumberValue(text);
                 }}
-                onSelect={(item) =>
-                  handleBatchNumberSelect(
-                    filteredData.find((s) => s.batch_number === item.value)!,
-                  )
-                }
+                onSelect={(item) => {
+                  const stock = filteredData.find(
+                    (s) => s.batch_number === item.value,
+                  );
+                  if (stock) handleBatchNumberSelect(stock);
+                }}
                 placeholder={t("actions.batchNumber")}
               />
             </Row>

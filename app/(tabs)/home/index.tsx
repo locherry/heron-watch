@@ -13,7 +13,7 @@ import {
   Plus,
   ServerCrash,
 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ActionSortState } from "~/@types/action";
@@ -28,6 +28,8 @@ import { useBreakpoint } from "~/lib/hooks/useBreakpoint";
 import { useFetchQuery } from "~/lib/hooks/useFetchQuery";
 import { capitalizeFirst } from "~/lib/utils";
 
+type StockCategory = (typeof constants.stockCategories)[number];
+
 export default function Home() {
   const [t] = useTranslation();
   const { isSmallWidth } = useBreakpoint();
@@ -35,17 +37,23 @@ export default function Home() {
   const [stockGroup, setStockGroup] = useState<
     (typeof constants.stockGroups)[number]
   >(constants.stockGroups[0]);
-  const [stockCategory, setStockCategory] = useState<
-    (typeof constants.stockCategories)[number]
-  >(constants.stockCategories[0]);
+  const [stockCategory, setStockCategory] = useState<StockCategory>(
+    constants.stockCategories[0],
+  );
 
   const [sorting, setSorting] = useState<ActionSortState | null>(null);
   const [page, setPage] = useState(1);
 
-  // Reset page when category, or sorting changes
-  useEffect(() => {
+  // Reset page in the handlers that change filters, not in an effect
+  const changeStockCategory = (category: StockCategory) => {
+    setStockCategory(category);
     setPage(1);
-  }, [stockCategory, sorting]);
+  };
+
+  const changeSorting = (next: ActionSortState | null) => {
+    setSorting(next);
+    setPage(1);
+  };
 
   const { data, isLoading, isError, error } = useFetchQuery(
     "/api/actions",
@@ -73,7 +81,7 @@ export default function Home() {
       <ToggleStock
         stockGroup={stockGroup}
         stockCategory={stockCategory}
-        onStockCategoryChange={setStockCategory}
+        onStockCategoryChange={changeStockCategory}
         onStockGroupChange={setStockGroup}
       />
       {/* Buttons */}
@@ -147,7 +155,7 @@ export default function Home() {
           className="z-0"
           data={data?.["member"] ?? []}
           sorting={sorting}
-          onSortingChange={setSorting}
+          onSortingChange={changeSorting}
           page={page}
           totalPages={totalPages}
           onPageChange={setPage}

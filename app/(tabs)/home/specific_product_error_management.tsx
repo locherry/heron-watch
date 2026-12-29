@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, LayoutChangeEvent, View } from "react-native";
 import { StockCategory } from "~/@types/stock";
@@ -10,6 +10,11 @@ import { Input } from "~/components/ui/input";
 import { Text } from "~/components/ui/text";
 import { useFetchQuery } from "~/lib/hooks/useFetchQuery";
 import { capitalizeFirst, cn } from "~/lib/utils";
+
+type QuantityOverrides = {
+  source: unknown;
+  values: { [index: number]: number };
+};
 
 export default function App() {
   const [t] = useTranslation();
@@ -26,7 +31,7 @@ export default function App() {
     stock_category,
   });
 
-  const { data, isLoading, isError } = useFetchQuery("/api/actions", "get", {
+  const { data } = useFetchQuery("/api/actions", "get", {
     query: {
       stock_category: stock_category,
       batch_number: batch_number,
@@ -43,35 +48,24 @@ export default function App() {
   const [errorListDimension, setErrorListDimension] = useState<
     undefined | number
   >(undefined);
-  const [errorsInput, setErrorsInput] = useState<{ [id: number]: number }>({});
+  const [overrides, setOverrides] = useState<QuantityOverrides>({
+    source: undefined,
+    values: {},
+  });
   const [textInput, setTextInput] = useState<
     { [id: number]: [string, boolean] } | undefined
   >(undefined);
-  const [totalStockQuantity, setTotalStockQuantity] = useState<number>(0);
 
-  useEffect(() => {
-    setErrorsInput((previousState) => {
-      const newTab = { ...previousState };
-      for (let i = 0; i < (filteredActions?.length ?? 0); i++) {
-        if (filteredActions) {
-          newTab[i] = filteredActions[i]?.quantity ?? 0;
-        }
-      }
-      return newTab;
-    });
-  }, [data]);
+  const activeOverrides = overrides.source === data ? overrides.values : {};
 
-  useEffect(() => {
-    let newStockQuantity = 0;
-    for (let value in errorsInput) {
-      if (errorsInput[value]?.toString() === "-") {
-        newStockQuantity += 0;
-      } else {
-        newStockQuantity += Number(errorsInput[value] ?? 0);
-      }
-    }
-    setTotalStockQuantity(newStockQuantity);
-  }, [errorsInput]);
+  // Value shown for a row: the user's edit if there is one, otherwise the server quantity
+  const quantityAt = (index: number): number =>
+    activeOverrides[index] ?? filteredActions?.[index]?.quantity ?? 0;
+
+  const totalStockQuantity = (filteredActions ?? []).reduce(
+    (sum, _item, index) => sum + Number(quantityAt(index)),
+    0,
+  );
 
   const handleLayout = (nativeEvent: LayoutChangeEvent) => {
     setErrorListDimension(nativeEvent.nativeEvent.layout.width);
@@ -122,7 +116,7 @@ export default function App() {
         value={
           textInput?.[index]
             ? textInput[index][0]
-            : errorsInput[index]?.toString()
+            : quantityAt(index).toString()
         }
         onChangeText={(text) => {
           if (handleTypeInput(text)) {
@@ -130,9 +124,10 @@ export default function App() {
             newTextInput[index] = [text, true];
             setTextInput(newTextInput);
 
-            const newTab = { ...errorsInput };
-            newTab[index] = Number(text);
-            setErrorsInput(() => newTab);
+            setOverrides({
+              source: data,
+              values: { ...activeOverrides, [index]: Number(text) },
+            });
           } else {
             const newTextInput = { ...textInput };
             if (newTextInput[index]) {

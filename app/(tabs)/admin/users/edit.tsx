@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Eye, EyeClosed, Shield, User, UserPen } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { UserRead } from "~/@types/user";
@@ -102,38 +102,35 @@ function SectionTitle({ children }: { children: string }) {
   );
 }
 
-export default function EditUser() {
+function initialFormState(user: UserRead): FormState {
+  return {
+    email: user.email ?? "",
+    first_name: user.first_name ?? "",
+    last_name: user.last_name ?? "",
+    selectedRole: backendRolesToSelection((user.roles ?? []) as Role[]),
+    plainPassword: "", // never pre-fill passwords
+    preferences: {
+      theme: (user.preferences?.theme ?? "system") as Theme,
+      language: (user.preferences?.language ?? "en") as Language,
+      fontSize: (user.preferences?.fontSize ?? "medium") as FontSize,
+    },
+  };
+}
+
+function EditUserForm({
+  user,
+  editUserId,
+}: {
+  user: UserRead;
+  editUserId: string;
+}) {
   const [t] = useTranslation();
   const router = useRouter();
-  const { editUserId } = useLocalSearchParams<{ editUserId: string }>();
-  const [passwordVisible, setPasswordVisible] = React.useState(false);
-
-  const [form, setForm] = useState<FormState | null>(null);
-  const [errors, setErrors] = useState<FormErrors>({});
-
-  const { data: user, isLoading } = useFetchQuery("/api/users/{id}", "get", {
-    path: { id: editUserId },
-  });
-
-  // Populate form once user data is loaded
-  // plainPassword is intentionally left empty — never pre-fill passwords
-  useEffect(() => {
-    if (!user) return;
-    setForm({
-      email: user.email ?? "",
-      first_name: user.first_name ?? "",
-      last_name: user.last_name ?? "",
-      selectedRole: backendRolesToSelection((user.roles ?? []) as Role[]),
-      plainPassword: "",
-      preferences: {
-        theme: (user.preferences?.theme ?? "system") as Theme,
-        language: (user.preferences?.language ?? "en") as Language,
-        fontSize: (user.preferences?.fontSize ?? "medium") as FontSize,
-      },
-    });
-  }, [user]);
-
   const queryClient = useQueryClient();
+  const [passwordVisible, setPasswordVisible] = useState(false);
+
+  const [form, setForm] = useState<FormState>(() => initialFormState(user));
+  const [errors, setErrors] = useState<FormErrors>({});
 
   const { mutate: patchUser, isPending } = useFetchMutation<
     "/api/users/{id}",
@@ -157,7 +154,7 @@ export default function EditUser() {
       });
 
       // Don't leak plainPassword into cached, rendered data
-      const { plainPassword, ...update } = variables.body ?? {};
+      const { plainPassword: _omit, ...update } = variables.body ?? {};
 
       // Optimistically patch every list page/sort variant currently cached
       queryClient.setQueriesData<UsersListResponse>(
@@ -173,16 +170,16 @@ export default function EditUser() {
         },
       );
 
-      // Also patch this screen's own single-user cache, in case of a fast re-open
-      const previousUser = queryClient.getQueryData<UserRead>([
+      // Also patch this screen's own single-user cache
+      const userKey = [
         "/api/users/{id}",
         "get",
         { path: { id: editUserId } },
         undefined,
-      ]);
-      queryClient.setQueryData<UserRead>(
-        ["/api/users/{id}", "get", { path: { id: editUserId } }, undefined],
-        (old) => old && { ...old, ...update },
+      ];
+      const previousUser = queryClient.getQueryData<UserRead>(userKey);
+      queryClient.setQueryData<UserRead>(userKey, (old) =>
+        old ? { ...old, ...update } : old,
       );
 
       return { previousQueries, previousUser };
@@ -208,7 +205,6 @@ export default function EditUser() {
   });
 
   const validate = (): boolean => {
-    if (!form) return false;
     const newErrors: FormErrors = {};
     if (!form.email.trim()) {
       newErrors.email = t("errors.required");
@@ -217,13 +213,13 @@ export default function EditUser() {
     }
     if (!form.first_name.trim()) newErrors.first_name = t("errors.required");
     if (!form.last_name.trim()) newErrors.last_name = t("errors.required");
-    // plainPassword is optional on edit — only validate if filled
+    // plainPassword is optional on edit, so it is not validated here
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = () => {
-    if (!form || !validate()) return;
+    if (!validate()) return;
     patchUser({
       params: { path: { id: editUserId } },
       body: {
@@ -244,214 +240,226 @@ export default function EditUser() {
     key: K,
     value: FormState["preferences"][K],
   ) => {
-    setForm((prev) =>
-      prev
-        ? { ...prev, preferences: { ...prev.preferences, [key]: value } }
-        : prev,
-    );
+    setForm((prev) => ({
+      ...prev,
+      preferences: { ...prev.preferences, [key]: value },
+    }));
   };
 
   return (
     <RootView>
       <Header title={capitalizeFirst(t("user.editUser"))} />
 
-      {isLoading || !form ? (
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="p-4 gap-6"
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Identity */}
+        <View className="gap-4">
+          <SectionTitle>{t("user.identity")}</SectionTitle>
+
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <FormField
+                label={capitalizeFirst(t("user.firstName"))}
+                error={errors.first_name}
+              >
+                <Input
+                  placeholder={capitalizeFirst(t("user.firstName"))}
+                  value={form.first_name}
+                  onChangeText={(v) =>
+                    setForm((p) => ({ ...p, first_name: v }))
+                  }
+                  autoCapitalize="words"
+                  aria-invalid={!!errors.first_name}
+                />
+              </FormField>
+            </View>
+            <View className="flex-1">
+              <FormField
+                label={capitalizeFirst(t("user.lastName"))}
+                error={errors.last_name}
+              >
+                <Input
+                  placeholder={capitalizeFirst(t("user.lastName"))}
+                  value={form.last_name}
+                  onChangeText={(v) => setForm((p) => ({ ...p, last_name: v }))}
+                  autoCapitalize="words"
+                  aria-invalid={!!errors.last_name}
+                />
+              </FormField>
+            </View>
+          </View>
+
+          <FormField
+            label={capitalizeFirst(t("user.email"))}
+            error={errors.email}
+          >
+            <Input
+              placeholder={capitalizeFirst(t("user.email"))}
+              value={form.email}
+              onChangeText={(v) => setForm((p) => ({ ...p, email: v }))}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              aria-invalid={!!errors.email}
+            />
+          </FormField>
+
+          <FormField
+            label={capitalizeFirst(t("user.password"))}
+            error={errors.plainPassword}
+          >
+            <Row className="mb-2">
+              <Input
+                value={form.plainPassword}
+                onChangeText={(v) =>
+                  setForm((p) => ({ ...p, plainPassword: v }))
+                }
+                placeholder={capitalizeFirst(t("user.passwordOptional"))}
+                secureTextEntry={!passwordVisible}
+              />
+              <Button
+                variant="ghost"
+                className="absolute right-0 text-foreground"
+                onPress={() => setPasswordVisible(!passwordVisible)}
+              >
+                <Icon as={passwordVisible ? Eye : EyeClosed} />
+              </Button>
+            </Row>
+          </FormField>
+
+          <FormField label={capitalizeFirst(t("user.role"))}>
+            <ToggleGroup
+              type="single"
+              value={form.selectedRole}
+              onValueChange={(v) =>
+                v &&
+                setForm((p) => ({ ...p, selectedRole: v as RoleSelection }))
+              }
+              variant="outline"
+            >
+              {(["ROLE_USER", "ROLE_ADMIN"] as RoleSelection[]).map(
+                (role, i) => (
+                  <ToggleGroupItem
+                    isFirst={i === 0}
+                    isLast={i === 1}
+                    value={role}
+                    key={role}
+                  >
+                    <ToggleGroupIcon
+                      as={role === "ROLE_ADMIN" ? Shield : User}
+                    />
+                    <Text>{capitalizeFirst(t(`user.${role}`))}</Text>
+                  </ToggleGroupItem>
+                ),
+              )}
+            </ToggleGroup>
+          </FormField>
+        </View>
+
+        {/* Preferences */}
+        <View className="gap-4">
+          <SectionTitle>{t("user.preferences.preferences")}</SectionTitle>
+
+          <FormField label={capitalizeFirst(t("user.preferences.theme"))}>
+            <ToggleGroup
+              type="single"
+              value={form.preferences.theme}
+              onValueChange={(v) => setPreference("theme", v as Theme)}
+              variant="outline"
+            >
+              {constants.themeOptions.map((theme, i) => (
+                <ToggleGroupItem
+                  isFirst={i === 0}
+                  isLast={i === constants.themeOptions.length - 1}
+                  value={theme.value}
+                  key={theme.value}
+                >
+                  <ToggleGroupIcon as={theme.icon} />
+                  <Text>
+                    {capitalizeFirst(
+                      t(
+                        `user.preferences.theme${capitalizeFirst(theme.value)}`,
+                      ),
+                    )}
+                  </Text>
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </FormField>
+
+          <FormField label={capitalizeFirst(t("user.preferences.language"))}>
+            <Select
+              value={constants.languageOptions.find(
+                (o) => o.value === form.preferences.language,
+              )}
+              onValueChange={(v) =>
+                setPreference("language", v?.value as Language)
+              }
+            >
+              <SelectTrigger>
+                <SelectValue
+                  placeholder={capitalizeFirst(t("common.selectOption"))}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {constants.languageOptions.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      label={option.label}
+                      value={option.value}
+                    />
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </FormField>
+
+          <FontSizeSelect
+            fontSize={form.preferences.fontSize}
+            onFontSizeChange={(v) => setPreference("fontSize", v)}
+          />
+        </View>
+
+        {/* Actions */}
+        <View className="flex-row justify-end gap-3 pt-2 pb-6">
+          <Button
+            variant="outline"
+            onPress={() => router.back()}
+            disabled={isPending}
+          >
+            <Text>{capitalizeFirst(t("common.cancel"))}</Text>
+          </Button>
+          <Button icon={UserPen} onPress={handleSubmit} disabled={isPending}>
+            <Text>{capitalizeFirst(t("common.save"))}</Text>
+          </Button>
+        </View>
+      </ScrollView>
+    </RootView>
+  );
+}
+
+export default function EditUser() {
+  const [t] = useTranslation();
+  const { editUserId } = useLocalSearchParams<{ editUserId: string }>();
+
+  const { data: user, isLoading } = useFetchQuery("/api/users/{id}", "get", {
+    path: { id: editUserId },
+  });
+
+  if (isLoading || !user) {
+    return (
+      <RootView>
+        <Header title={capitalizeFirst(t("user.editUser"))} />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator />
         </View>
-      ) : (
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="p-4 gap-6"
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Identity */}
-          <View className="gap-4">
-            <SectionTitle>{t("user.identity")}</SectionTitle>
+      </RootView>
+    );
+  }
 
-            <View className="flex-row gap-3">
-              <View className="flex-1">
-                <FormField
-                  label={capitalizeFirst(t("user.firstName"))}
-                  error={errors.first_name}
-                >
-                  <Input
-                    placeholder={capitalizeFirst(t("user.firstName"))}
-                    value={form.first_name}
-                    onChangeText={(v) =>
-                      setForm((p) => p && { ...p, first_name: v })
-                    }
-                    autoCapitalize="words"
-                    aria-invalid={!!errors.first_name}
-                  />
-                </FormField>
-              </View>
-              <View className="flex-1">
-                <FormField
-                  label={capitalizeFirst(t("user.lastName"))}
-                  error={errors.last_name}
-                >
-                  <Input
-                    placeholder={capitalizeFirst(t("user.lastName"))}
-                    value={form.last_name}
-                    onChangeText={(v) =>
-                      setForm((p) => p && { ...p, last_name: v })
-                    }
-                    autoCapitalize="words"
-                    aria-invalid={!!errors.last_name}
-                  />
-                </FormField>
-              </View>
-            </View>
-
-            <FormField
-              label={capitalizeFirst(t("user.email"))}
-              error={errors.email}
-            >
-              <Input
-                placeholder={capitalizeFirst(t("user.email"))}
-                value={form.email}
-                onChangeText={(v) => setForm((p) => p && { ...p, email: v })}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                aria-invalid={!!errors.email}
-              />
-            </FormField>
-
-            <FormField
-              label={capitalizeFirst(t("user.password"))}
-              error={errors.plainPassword}
-            >
-              <Row className="mb-2">
-                <Input
-                  value={form.plainPassword}
-                  onChangeText={(v) =>
-                    setForm((p) => p && { ...p, plainPassword: v })
-                  }
-                  placeholder={capitalizeFirst(t("user.passwordOptional"))}
-                  secureTextEntry={!passwordVisible}
-                />
-                <Button
-                  variant="ghost"
-                  className="absolute right-0 text-foreground"
-                  onPress={() => setPasswordVisible(!passwordVisible)}
-                >
-                  <Icon as={passwordVisible ? Eye : EyeClosed} />
-                </Button>
-              </Row>
-            </FormField>
-
-            <FormField label={capitalizeFirst(t("user.role"))}>
-              <ToggleGroup
-                type="single"
-                value={form.selectedRole}
-                onValueChange={(v) =>
-                  v &&
-                  setForm((p) =>
-                    p ? { ...p, selectedRole: v as RoleSelection } : p,
-                  )
-                }
-                variant="outline"
-              >
-                {(["ROLE_USER", "ROLE_ADMIN"] as RoleSelection[]).map(
-                  (role, i) => (
-                    <ToggleGroupItem
-                      isFirst={i === 0}
-                      isLast={i === 1}
-                      value={role}
-                      key={role}
-                    >
-                      <ToggleGroupIcon
-                        as={role === "ROLE_ADMIN" ? Shield : User}
-                      />
-                      <Text>{capitalizeFirst(t(`user.${role}`))}</Text>
-                    </ToggleGroupItem>
-                  ),
-                )}
-              </ToggleGroup>
-            </FormField>
-          </View>
-
-          {/* Preferences */}
-          <View className="gap-4">
-            <SectionTitle>{t("user.preferences.preferences")}</SectionTitle>
-
-            <FormField label={capitalizeFirst(t("user.preferences.theme"))}>
-              <ToggleGroup
-                type="single"
-                value={form.preferences.theme}
-                onValueChange={(v) => setPreference("theme", v as Theme)}
-                variant="outline"
-              >
-                {constants.themeOptions.map((theme, i) => (
-                  <ToggleGroupItem
-                    isFirst={i === 0}
-                    isLast={i === constants.themeOptions.length - 1}
-                    value={theme.value}
-                    key={theme.value}
-                  >
-                    <ToggleGroupIcon as={theme.icon} />
-                    <Text>
-                      {capitalizeFirst(
-                        t(
-                          `user.preferences.theme${capitalizeFirst(theme.value)}`,
-                        ),
-                      )}
-                    </Text>
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </FormField>
-
-            <FormField label={capitalizeFirst(t("user.preferences.language"))}>
-              <Select
-                value={constants.languageOptions.find(
-                  (o) => o.value === form.preferences.language,
-                )}
-                onValueChange={(v) =>
-                  setPreference("language", v?.value as Language)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue
-                    placeholder={capitalizeFirst(t("common.selectOption"))}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {constants.languageOptions.map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        label={option.label}
-                        value={option.value}
-                      />
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FontSizeSelect
-              fontSize={form.preferences.fontSize}
-              onFontSizeChange={(v) => setPreference("fontSize", v)}
-            />
-          </View>
-
-          {/* Actions */}
-          <View className="flex-row justify-end gap-3 pt-2 pb-6">
-            <Button
-              variant="outline"
-              onPress={() => router.back()}
-              disabled={isPending}
-            >
-              <Text>{capitalizeFirst(t("common.cancel"))}</Text>
-            </Button>
-            <Button icon={UserPen} onPress={handleSubmit} disabled={isPending}>
-              <Text>{capitalizeFirst(t("common.save"))}</Text>
-            </Button>
-          </View>
-        </ScrollView>
-      )}
-    </RootView>
-  );
+  // key remounts the form if a different user is opened
+  return <EditUserForm key={user.id} user={user} editUserId={editUserId} />;
 }

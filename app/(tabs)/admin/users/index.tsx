@@ -1,7 +1,7 @@
 import { Row } from "@tanstack/react-table";
 import { Link, useRouter } from "expo-router";
 import { Plus } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { UserRead, UsersSortState } from "~/@types/user";
 import { Alert } from "~/components/alert/Alert";
@@ -22,12 +22,13 @@ export default function App() {
   const [sorting, setSorting] = useState<UsersSortState | null>(null); // State for sorting order and criteria
   const [page, setPage] = useState(1);
 
-  // Reset page when category, date, or sorting changes
-  useEffect(() => {
+  // Reset page in the handler that changes sorting, not in an effect
+  const changeSorting = (next: UsersSortState | null) => {
+    setSorting(next);
     setPage(1);
-  }, [sorting]);
+  };
 
-  const { data, isLoading, isError, error, refetch } = useFetchQuery(
+  const { data, isLoading, isError, refetch } = useFetchQuery(
     "/api/users",
     "get",
     {
@@ -84,7 +85,7 @@ export default function App() {
         className="z-0"
         data={data?.["member"] ?? []}
         sorting={sorting}
-        onSortingChange={setSorting}
+        onSortingChange={changeSorting}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}

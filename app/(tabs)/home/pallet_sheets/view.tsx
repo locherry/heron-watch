@@ -1,13 +1,7 @@
 import { Link, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-    FlatList,
-    LayoutChangeEvent,
-    Pressable,
-    useWindowDimensions,
-    View,
-} from "react-native";
+import { FlatList, LayoutChangeEvent, Pressable, View } from "react-native";
 import { AutocompleteInput } from "~/components/AutoCompleteInput";
 import Header from "~/components/Header";
 import RootView from "~/components/layout/RootView";
@@ -22,6 +16,21 @@ type QrCodeItem = {
   batch_number?: string;
   quantity?: number;
 };
+
+// Keeps the first occurrence of each key, optionally only those containing `search`
+function uniqueBy(
+  items: QrCodeItem[],
+  key: (item: QrCodeItem) => string,
+  search = "",
+): QrCodeItem[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const value = key(item);
+    if (seen.has(value) || !value.includes(search)) return false;
+    seen.add(value);
+    return true;
+  });
+}
 
 export default function ViewPalletSheet() {
   const PALLET_CARD_WIDTH = 170;
@@ -41,9 +50,6 @@ export default function ViewPalletSheet() {
   const [batchNumberValue, setBatchNumberValue] = useState("");
   const [dynamicProductCodeValue, setDynamicProductCodeValue] = useState("");
   const [dynamicBatchNumberValue, setDynamicBatchNumberValue] = useState("");
-
-  const isSelectingPC = useRef(false);
-  const isSelectingLN = useRef(false);
 
   const { data: ProductCodeData } = useFetchQuery("/api/qr_codes", "get", {
     query: batchNumberValue !== "" ? { batch_number: batchNumberValue } : {},
@@ -66,79 +72,26 @@ export default function ViewPalletSheet() {
     productCodeValue !== "" && batchNumberValue !== "",
   );
 
-  const { width } = useWindowDimensions();
-
-  const [isProductCodeFocus, setIsProductCodeFocus] = useState(true);
-  const [isbatchNumberFocus, setIsbatchNumberFocus] = useState(true);
-  const [PCfilteredData, setPCFilteredData] = useState<QrCodeItem[]>(
-    (ProductCodeData?.member as QrCodeItem[]) ?? [],
+  // Derived autocomplete options (replace the five effects that used to set these)
+  const PCfilteredData = useMemo(
+    () =>
+      uniqueBy(
+        (ProductCodeData?.member as QrCodeItem[]) ?? [],
+        (qr) => qr.product_code ?? "",
+        dynamicProductCodeValue,
+      ),
+    [ProductCodeData, dynamicProductCodeValue],
   );
-  const [BNfilteredData, setBNFilteredData] = useState<QrCodeItem[]>(
-    (BatchNumberData?.member as QrCodeItem[]) ?? [],
+
+  const BNfilteredData = useMemo(
+    () =>
+      uniqueBy(
+        (BatchNumberData?.member as QrCodeItem[]) ?? [],
+        (qr) => qr.batch_number ?? "",
+        dynamicBatchNumberValue,
+      ),
+    [BatchNumberData, dynamicBatchNumberValue],
   );
-  useEffect(() => {
-    const members = (ProductCodeData?.member as QrCodeItem[]) ?? [];
-    const seen = new Set<string>();
-    const deduped = members.filter((line) => {
-      const code = line.product_code ?? "";
-      if (seen.has(code)) return false;
-      seen.add(code);
-      return true;
-    });
-    setPCFilteredData(deduped);
-  }, [ProductCodeData]);
-
-  useEffect(() => {
-    const members = (BatchNumberData?.member as QrCodeItem[]) ?? [];
-    const seen = new Set<string>();
-    setBNFilteredData(
-      members.filter((line) => {
-        const bn = line.batch_number ?? "";
-        if (seen.has(bn)) return false;
-        seen.add(bn);
-        return true;
-      }),
-    );
-  }, [BatchNumberData]);
-
-  useEffect(() => {
-    const members = (ProductCodeData?.member as QrCodeItem[]) ?? [];
-    const seen = new Set<string>();
-    const filteredResult = members.filter((line) => {
-      const code = line.product_code ?? "";
-      if (seen.has(code) || !code.includes(dynamicProductCodeValue))
-        return false;
-      seen.add(code);
-      return true;
-    });
-    setPCFilteredData(filteredResult);
-  }, [dynamicProductCodeValue, ProductCodeData]);
-
-  useEffect(() => {
-    const members = (ProductCodeData?.member as QrCodeItem[]) ?? [];
-    const seen = new Set<string>();
-    const filteredResult = members.filter((line) => {
-      const code = line.product_code ?? "";
-      if (seen.has(code) || !code.includes(dynamicProductCodeValue))
-        return false;
-      seen.add(code);
-      return true;
-    });
-    setPCFilteredData(filteredResult);
-  }, [dynamicProductCodeValue, ProductCodeData]);
-
-  useEffect(() => {
-    const members = (BatchNumberData?.member as QrCodeItem[]) ?? [];
-    const seen = new Set<string>();
-    setBNFilteredData(
-      members.filter((line) => {
-        const bn = line.batch_number ?? "";
-        if (seen.has(bn) || !bn.includes(dynamicBatchNumberValue)) return false;
-        seen.add(bn);
-        return true;
-      }),
-    );
-  }, [dynamicBatchNumberValue, BatchNumberData]);
 
   return (
     <RootView>

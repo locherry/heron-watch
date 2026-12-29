@@ -53,7 +53,7 @@ export default function AppearanceSettings() {
         setThemeValue(userSession.preferences.theme);
       }
     });
-  }, []);
+  }, [applyPreferences]);
 
   const handleThemeChange = (newValue: SelectOption) => {
     const newTheme = (newValue?.value ?? "system") as UserTheme;

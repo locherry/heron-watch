@@ -2,6 +2,7 @@ import { Asset } from "expo-asset";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Modal, ScrollView } from "react-native";
+import legalTermsAsset from "~/assets/doc/legal_terms_of_services.md";
 import Header from "~/components/Header";
 import RootView from "~/components/layout/RootView";
 import Row from "~/components/layout/Row";
@@ -11,9 +12,7 @@ import { Card } from "~/components/ui/card";
 import { Text } from "~/components/ui/text";
 import { capitalizeFirst } from "~/lib/utils";
 
-const mdAsset = Asset.fromModule(
-  require("~/assets/doc/legal_terms_of_services.md")
-);
+const mdAsset = Asset.fromModule(legalTermsAsset);
 
 export default function LegalSettings() {
   const [t] = useTranslation();
@@ -22,7 +21,10 @@ export default function LegalSettings() {
   const [uri, setUri] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    mdAsset.downloadAsync().then(() => setUri(mdAsset.localUri ?? mdAsset.uri));
+    mdAsset
+      .downloadAsync()
+      .then(() => setUri(mdAsset.localUri ?? mdAsset.uri))
+      .catch((e) => console.error("Failed to load terms", e));
   }, []);
 
   return (

@@ -1,14 +1,8 @@
 import { Link, useLocalSearchParams } from "expo-router";
 import { Plus } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-    FlatList,
-    LayoutChangeEvent,
-    Pressable,
-    useWindowDimensions,
-    View,
-} from "react-native";
+import { FlatList, LayoutChangeEvent, Pressable, View } from "react-native";
 import { StockCategory } from "~/@types/stock";
 import { AutocompleteInput } from "~/components/AutoCompleteInput";
 import Header from "~/components/Header";
@@ -21,9 +15,9 @@ import { Label } from "~/components/ui/label";
 import { PalletCard } from "~/components/ui/pallet-card";
 import { Text } from "~/components/ui/text";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { constants } from "~/lib/constants";
 import { useBreakpoint } from "~/lib/hooks/useBreakpoint";
@@ -53,16 +47,12 @@ export default function PalletSheetsHub() {
     const { width } = event.nativeEvent.layout;
     setNumCol(Math.floor(width / (PALLET_CARD_WIDTH + 30)));
   };
-  const { width } = useWindowDimensions();
 
   // --- Search state ---
   const [productCodeValue, setProductCodeValue] = useState("");
   const [batchNumberValue, setBatchNumberValue] = useState("");
   const [dynamicProductCodeValue, setDynamicProductCodeValue] = useState("");
   const [dynamicBatchNumberValue, setDynamicBatchNumberValue] = useState("");
-
-  const isSelectingPC = useRef(false);
-  const isSelectingLN = useRef(false);
 
   const { data: ProductCodeData } = useFetchQuery("/api/qr_codes", "get", {
     query: {
@@ -78,49 +68,41 @@ export default function PalletSheetsHub() {
     },
   });
 
-  const { data: selectedPalletsData, isLoading: isResultsLoading } =
-    useFetchQuery(
-      "/api/qr_codes",
-      "get",
-      {
-        query: {
-          stock_category: stockCategory,
-          product_code: productCodeValue,
-          batch_number: batchNumberValue,
-        },
+  const { data: selectedPalletsData } = useFetchQuery(
+    "/api/qr_codes",
+    "get",
+    {
+      query: {
+        stock_category: stockCategory,
+        product_code: productCodeValue,
+        batch_number: batchNumberValue,
       },
-      undefined,
-      productCodeValue !== "" && batchNumberValue !== "",
-    );
+    },
+    undefined,
+    productCodeValue !== "" && batchNumberValue !== "",
+  );
 
-  const [PCfilteredData, setPCFilteredData] = useState<QrCodeItem[]>([]);
-  const [BNfilteredData, setBNFilteredData] = useState<QrCodeItem[]>([]);
-
-  useEffect(() => {
+  const PCfilteredData = useMemo(() => {
     const members = (ProductCodeData?.member as QrCodeItem[]) ?? [];
     const seen = new Set<string>();
-    setPCFilteredData(
-      members.filter((line) => {
-        const code = line.product_code ?? "";
-        if (seen.has(code) || !code.includes(dynamicProductCodeValue))
-          return false;
-        seen.add(code);
-        return true;
-      }),
-    );
+    return members.filter((line) => {
+      const code = line.product_code ?? "";
+      if (seen.has(code) || !code.includes(dynamicProductCodeValue))
+        return false;
+      seen.add(code);
+      return true;
+    });
   }, [dynamicProductCodeValue, ProductCodeData]);
 
-  useEffect(() => {
+  const BNfilteredData = useMemo(() => {
     const members = (BatchNumberData?.member as QrCodeItem[]) ?? [];
     const seen = new Set<string>();
-    setBNFilteredData(
-      members.filter((line) => {
-        const bn = line.batch_number ?? "";
-        if (seen.has(bn) || !bn.includes(dynamicBatchNumberValue)) return false;
-        seen.add(bn);
-        return true;
-      }),
-    );
+    return members.filter((line) => {
+      const bn = line.batch_number ?? "";
+      if (seen.has(bn) || !bn.includes(dynamicBatchNumberValue)) return false;
+      seen.add(bn);
+      return true;
+    });
   }, [dynamicBatchNumberValue, BatchNumberData]);
 
   const hasSearch = productCodeValue !== "" && batchNumberValue !== "";
