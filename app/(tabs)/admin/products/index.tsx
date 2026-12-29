@@ -1,7 +1,7 @@
 import { Row } from "@tanstack/react-table";
 import { Link } from "expo-router";
 import { Package, Plus } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 import { ProductRead, ProductSortState } from "~/@types/product";
@@ -21,21 +21,29 @@ import { useFetchMutation } from "~/lib/hooks/useFetchMutation";
 import { useFetchQuery } from "~/lib/hooks/useFetchQuery";
 import { capitalizeFirst } from "~/lib/utils";
 
+type StockGroup = (typeof constants.stockGroups)[number];
+
 export default function App() {
   const [t] = useTranslation();
 
-  const [stockGroup, setStockGroup] = useState<["PF", "MP", "EMB"][number]>(
+  const [stockGroup, setStockGroup] = useState<StockGroup>(
     constants.stockGroups[0],
   );
   const [sorting, setSorting] = useState<ProductSortState | null>(null); // State for sorting order and criteria
   const [page, setPage] = useState(1);
 
-  // Reset page when category, or sorting changes
-  useEffect(() => {
+  // Reset page in the handlers that change filters, not in an effect
+  const changeStockGroup = (group: StockGroup) => {
+    setStockGroup(group);
     setPage(1);
-  }, [stockGroup, sorting]);
+  };
 
-  const { data, isLoading, isError, error, refetch } = useFetchQuery(
+  const changeSorting = (next: ProductSortState | null) => {
+    setSorting(next);
+    setPage(1);
+  };
+
+  const { data, isLoading, isError, refetch } = useFetchQuery(
     "/api/products",
     "get",
     {
@@ -97,7 +105,7 @@ export default function App() {
       <ToggleGroup
         value={stockGroup}
         onValueChange={(val) => {
-          if (val) setStockGroup(val as typeof stockGroup);
+          if (val) changeStockGroup(val as StockGroup);
         }}
         variant="outline"
         type="single"
@@ -119,7 +127,7 @@ export default function App() {
         className="z-0"
         data={data?.["member"] ?? []}
         sorting={sorting}
-        onSortingChange={setSorting}
+        onSortingChange={changeSorting}
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}

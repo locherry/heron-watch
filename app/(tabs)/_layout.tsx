@@ -1,5 +1,5 @@
 import { useTheme } from "@react-navigation/native";
-import { Tabs, usePathname } from "expo-router";
+import { Tabs } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import {
   House,
@@ -58,12 +58,6 @@ export default function TabLayout() {
     { title: capitalizeFirst(t("tabBar.home")), path: "home", icon: House },
     { title: capitalizeFirst(t("tabBar.admin")), path: "admin", icon: Shield },
   ] satisfies { title: string; path: string; icon: LucideIcon }[];
-
-  const pathname = usePathname();
-  const pathSegment = pathname?.split("/").pop();
-  const currentRoute = NavigationOptions.some((opt) => opt.path === pathSegment)
-    ? pathSegment
-    : "home";
 
   // Check authentication (all hooks must run before this early return)
   const isAuthenticated = useAuth();

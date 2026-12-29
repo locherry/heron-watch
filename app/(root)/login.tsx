@@ -71,7 +71,6 @@ export default function LoginScreen() {
     {
       onSuccess: async (data) => {
         // Retrieve current session to preserve user info
-        const current = await SecureStorage.get("userSession");
         await SecureStorage.modify("userSession", "jwt", data.token ?? "");
         // Schedule the next expiration warning for the new token
         scheduleExpirationWarning(data.token ?? "");

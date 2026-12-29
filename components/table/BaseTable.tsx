@@ -7,7 +7,7 @@ import {
   Pencil,
   X,
 } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
@@ -49,7 +49,7 @@ export function BaseTable<T>({
 }: BaseTableProps<T> & { isLoading?: boolean }) {
   const [t] = useTranslation();
 
-  const { tableInstance, toggleSort } = useTableLogic({
+  const { tableInstance } = useTableLogic({
     data,
     columns,
     ...props,
@@ -82,17 +82,17 @@ export function BaseTable<T>({
   const needsHorizontalScroll =
     containerWidth != null && rowWidth > containerWidth + 1;
 
-  const knownTotalPages = useRef(totalPages ?? 1);
+  const [knownTotalPages, setKnownTotalPages] = useState(totalPages ?? 1);
 
-  useEffect(() => {
-    if (!isLoading) {
-      knownTotalPages.current = totalPages ?? 1;
-    }
-  }, [totalPages, isLoading]);
+  if (
+    !isLoading &&
+    totalPages !== undefined &&
+    totalPages !== knownTotalPages
+  ) {
+    setKnownTotalPages(totalPages);
+  }
 
-  const stableTotalPages = isLoading
-    ? knownTotalPages.current
-    : (totalPages ?? 1);
+  const stableTotalPages = isLoading ? knownTotalPages : (totalPages ?? 1);
 
   const isPaginated =
     page !== undefined &&
@@ -129,26 +129,6 @@ export function BaseTable<T>({
       )}
     </View>
   );
-
-  const renderSkeletonRows = () =>
-    Array.from({ length: SKELETON_ROW_COUNT }).map((_, rowIndex) => (
-      <View
-        key={rowIndex}
-        className={cn(
-          "flex-row",
-          rowIndex % 2 === 0 && !isLoading ? "bg-muted" : "bg-background",
-        )}
-      >
-        {columnWidths.map((width, colIndex) => (
-          <View key={colIndex} style={{ width }} className="p-2 justify-center">
-            <Skeleton
-              className="h-4 rounded"
-              style={{ width: `${75 + ((rowIndex + colIndex) % 3) * 10}%` }}
-            />
-          </View>
-        ))}
-      </View>
-    ));
 
   const renderRow = ({ item, index }: { item: any; index: number }) => {
     const { muted, disabled, tooltip } =

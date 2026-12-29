@@ -42,25 +42,30 @@ function MaterialTabsList({
       tabLayouts.current[tabValue] = layout;
       if (tabValue === value) {
         if (hasMeasured.value) {
+          // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
           underlineX.value = withSpring(layout.x, UNDERLINE_SPRING);
+          // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
           underlineWidth.value = withSpring(layout.width, UNDERLINE_SPRING);
         } else {
           underlineX.value = layout.x;
           underlineWidth.value = layout.width;
+          // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
           hasMeasured.value = true;
         }
       }
     },
-    [value],
+    [value, hasMeasured, underlineX, underlineWidth],
   );
 
   React.useEffect(() => {
     const layout = tabLayouts.current[value];
     if (layout) {
+      // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
       underlineX.value = withSpring(layout.x, UNDERLINE_SPRING);
+      // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
       underlineWidth.value = withSpring(layout.width, UNDERLINE_SPRING);
     }
-  }, [value]);
+  }, [value, underlineX, underlineWidth]);
 
   const underlineStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: underlineX.value }],
@@ -126,10 +131,12 @@ function MaterialTabsTrigger({
   }));
 
   const handlePressIn = () => {
+    // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
     scale.value = withSpring(0.95, PRESS_SPRING);
   };
 
   const handlePressOut = () => {
+    // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutated via .value by design
     scale.value = withSpring(1, PRESS_SPRING);
   };
 

@@ -6,7 +6,7 @@ import {
   Scan,
   X,
 } from "lucide-react-native";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Animated, Easing, Modal, Platform, View } from "react-native";
 import { Button } from "~/components/ui/button";
 import { Text } from "~/components/ui/text";
@@ -26,7 +26,7 @@ export default function QrScannerButton({
   const [scannerOpen, setScannerOpen] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
 
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const [pulseAnim] = useState(() => new Animated.Value(1));
 
   // Handle pulse animation only when scanner is open
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function QrScannerButton({
         ]),
       ).start();
     }
-  }, [scannerOpen]);
+  }, [scannerOpen, pulseAnim]);
 
   // Close scanner on Escape key (web only)
   useEffect(() => {
