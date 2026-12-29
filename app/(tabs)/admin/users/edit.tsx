@@ -34,7 +34,7 @@ import { capitalizeFirst } from "~/lib/utils";
 type Role = "ROLE_ADMIN" | "ROLE_USER";
 type RoleSelection = "ROLE_USER" | "ROLE_ADMIN";
 type Theme = "system" | "light" | "dark";
-type Language = "EN" | "FR" | "DE" | "EU" | "ES";
+type Language = "en" | "fr" | "de" | "eu" | "es";
 type FontSize = (typeof constants.fontSizeOptions)[number]["value"];
 
 type UsersListResponse = { member: UserRead[]; totalItems?: number };

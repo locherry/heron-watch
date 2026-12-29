@@ -1109,7 +1109,7 @@ export interface components {
                 /** @enum {string} */
                 theme?: "system" | "light" | "dark";
                 /** @enum {string} */
-                language?: "EN" | "FR" | "DE" | "EU" | "ES";
+                language?: "en" | "fr" | "de" | "eu" | "es";
                 /** @enum {string} */
                 fontSize?: "small" | "medium" | "large";
             };
@@ -1128,7 +1128,7 @@ export interface components {
                 /** @enum {string} */
                 theme?: "system" | "light" | "dark";
                 /** @enum {string} */
-                language?: "EN" | "FR" | "DE" | "EU" | "ES";
+                language?: "en" | "fr" | "de" | "eu" | "es";
                 /** @enum {string} */
                 fontSize?: "small" | "medium" | "large";
             };
@@ -1144,7 +1144,7 @@ export interface components {
                 /** @enum {string} */
                 theme?: "system" | "light" | "dark";
                 /** @enum {string} */
-                language?: "EN" | "FR" | "DE" | "EU" | "ES";
+                language?: "en" | "fr" | "de" | "eu" | "es";
                 /** @enum {string} */
                 fontSize?: "small" | "medium" | "large";
             };
@@ -1165,7 +1165,7 @@ export interface components {
                 /** @enum {string} */
                 theme?: "system" | "light" | "dark";
                 /** @enum {string} */
-                language?: "EN" | "FR" | "DE" | "EU" | "ES";
+                language?: "en" | "fr" | "de" | "eu" | "es";
                 /** @enum {string} */
                 fontSize?: "small" | "medium" | "large";
             };

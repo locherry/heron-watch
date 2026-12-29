@@ -11,18 +11,18 @@ import { Button } from "~/components/ui/button";
 import { Icon } from "~/components/ui/icon";
 import { Input } from "~/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "~/components/ui/select";
 import { Text } from "~/components/ui/text";
 import {
-  ToggleGroup,
-  ToggleGroupIcon,
-  ToggleGroupItem,
+    ToggleGroup,
+    ToggleGroupIcon,
+    ToggleGroupItem,
 } from "~/components/ui/toggle-group";
 import { constants } from "~/lib/constants";
 import { useFetchMutation } from "~/lib/hooks/useFetchMutation";
@@ -30,7 +30,7 @@ import { capitalizeFirst } from "~/lib/utils";
 
 type Role = "ROLE_ADMIN" | "ROLE_USER";
 type Theme = "system" | "light" | "dark";
-type Language = "EN" | "FR" | "DE" | "EU" | "ES";
+type Language = "en" | "fr" | "de" | "eu" | "es";
 type FontSize = "small" | "medium" | "large";
 
 // What the user selects in the UI (single choice)
