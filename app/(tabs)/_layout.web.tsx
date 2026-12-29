@@ -21,7 +21,6 @@ const ITEM_CLASS =
   "flex-row items-center rounded-md m-1 py-2 px-3 hover:bg-muted";
 
 export default function TabLayout() {
-  console.count("TabLayout render");
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const isLargeScreen = width >= 768;
@@ -94,9 +93,10 @@ export default function TabLayout() {
     <Tabs
       backBehavior="initialRoute"
       tabBar={isLargeScreen ? renderSidebar : undefined}
-
       screenOptions={{
         headerShown: false,
+        animation: "fade",
+        freezeOnBlur: true,
         tabBarPosition: isLargeScreen ? "left" : "bottom",
         tabBarStyle: {
           backgroundColor: colors.card,
