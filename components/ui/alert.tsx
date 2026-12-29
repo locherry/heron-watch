@@ -12,12 +12,11 @@ function Alert({
   icon,
   iconClassName,
   ...props
-}: ViewProps &
-  React.RefAttributes<View> & {
-    icon: LucideIcon;
-    variant?: "default" | "destructive" | "success" | "info";
-    iconClassName?: string;
-  }) {
+}: ViewProps & {
+  icon: LucideIcon;
+  variant?: "default" | "destructive" | "success" | "info";
+  iconClassName?: string;
+}) {
   return (
     <TextClassContext.Provider
       value={cn(
@@ -25,14 +24,14 @@ function Alert({
         variant === "destructive" && "text-destructive",
         variant === "success" && "text-green-600",
         variant === "info" && "text-blue-600",
-        className
+        className,
       )}
     >
       <View
         role="alert"
         className={cn(
           "bg-card border-border relative w-full rounded-lg border px-4 pb-2 pt-3.5",
-          className
+          className,
         )}
         {...props}
       >
@@ -44,7 +43,7 @@ function Alert({
               variant === "destructive" && "text-destructive",
               variant === "success" && "text-green-600",
               variant === "info" && "text-blue-600",
-              iconClassName
+              iconClassName,
             )}
           />
         </View>
@@ -62,7 +61,7 @@ function AlertTitle({
     <Text
       className={cn(
         "mb-1 ml-0.5 min-h-4 pl-6 font-medium leading-none tracking-tight",
-        className
+        className,
       )}
       {...props}
     />
@@ -79,7 +78,7 @@ function AlertDescription({
       className={cn(
         "text-muted-foreground ml-0.5 pb-1.5 pl-6 text-sm leading-relaxed",
         textClass?.includes("text-destructive") && "text-destructive/90",
-        className
+        className,
       )}
       {...props}
     />

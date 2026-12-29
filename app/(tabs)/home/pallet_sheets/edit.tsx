@@ -271,7 +271,7 @@ export default function EditPalletSheet() {
         focusable={false}
         data={[]} // empty, we're just using it for scroll container
         keyExtractor={(_, i) => i.toString()}
-        renderItem={null}
+        renderItem={() => null}
         ListHeaderComponent={
           <>
             <Row>

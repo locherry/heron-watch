@@ -34,7 +34,7 @@ export default function Header({
           <TooltipTrigger asChild>
             <Button
               icon={ChevronLeft}
-              onPress={onBack ?? router.back} // use custom handler if provided
+              onPress={onBack ?? (() => router.back())}
               variant="outline"
             />
           </TooltipTrigger>

@@ -3,11 +3,11 @@ import { Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  FlatList,
-  LayoutChangeEvent,
-  Pressable,
-  useWindowDimensions,
-  View,
+    FlatList,
+    LayoutChangeEvent,
+    Pressable,
+    useWindowDimensions,
+    View,
 } from "react-native";
 import { StockCategory } from "~/@types/stock";
 import { AutocompleteInput } from "~/components/AutoCompleteInput";
@@ -21,9 +21,9 @@ import { Label } from "~/components/ui/label";
 import { PalletCard } from "~/components/ui/pallet-card";
 import { Text } from "~/components/ui/text";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { constants } from "~/lib/constants";
 import { useBreakpoint } from "~/lib/hooks/useBreakpoint";
@@ -131,7 +131,7 @@ export default function PalletSheetsHub() {
         focusable={false}
         data={[]}
         keyExtractor={(_, i) => i.toString()}
-        renderItem={null}
+        renderItem={() => null}
         ListHeaderComponent={
           <>
             <Header

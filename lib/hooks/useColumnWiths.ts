@@ -1,12 +1,8 @@
+import type { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
-import { BaseColumnDef } from "~/@types/table";
 
-export function useColumnWidths<T>({
-  columns,
-}: {
-  columns: BaseColumnDef<T>[];
-}) {
+export function useColumnWidths<T>({ columns }: { columns: ColumnDef<T>[] }) {
   const { width } = useWindowDimensions();
 
   return useMemo(() => {

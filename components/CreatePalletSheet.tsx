@@ -210,7 +210,10 @@ function CreatePalletSheet({
     if (Platform.OS !== "web") {
       await Print.printAsync({ html, orientation: "landscape" });
     } else {
-      pdfMake.vfs = pdfFonts.vfs;
+      type VfsFonts = { [file: string]: string };
+      pdfMake.vfs = (
+        pdfFonts as unknown as { pdfMake: { vfs: VfsFonts } }
+      ).pdfMake.vfs;
 
       pdfMake
         .createPdf({

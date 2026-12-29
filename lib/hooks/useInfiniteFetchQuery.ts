@@ -17,7 +17,7 @@ export function useInfiniteFetchQuery<
   method: M,
   params: ApiRequestParams<P, M>,
   body?: ApiRequestBody<P, M>,
-  enabled: boolean = true
+  enabled: boolean = true,
 ): ReturnType<
   typeof useInfiniteQuery<
     PaginatedApiResponse<P, M>,
@@ -49,15 +49,15 @@ export function useInfiniteFetchQuery<
         url,
         method,
         { ...params, query: queryWithOffset } as ApiRequestParams<P, M>,
-        body
+        body,
       );
       return result as PaginatedApiResponse<P, M>;
     },
     enabled:
       enabled && (String(method).toUpperCase() === "GET" || body !== undefined),
     getNextPageParam: (lastPage, allPages) => {
-      // If returned data length is less than limit, no more pages
-      if ((lastPage.data?.length ?? 0) < limit) return null;
+      const { member } = lastPage as { member?: unknown[] };
+      if ((member?.length ?? 0) < limit) return null;
       return allPages.length * limit; // next offset
     },
   });

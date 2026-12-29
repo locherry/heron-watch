@@ -2,10 +2,9 @@ import { Portal } from "@rn-primitives/portal";
 import { useEffect, useRef, useState } from "react";
 import {
   Platform,
-  TextInput,
   TextInputProps,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { measure, useAnimatedRef } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
@@ -14,12 +13,11 @@ import { Input } from "~/components/ui/input";
 import { Text } from "~/components/ui/text";
 import { cn } from "~/lib/utils";
 
-type Props<T extends { label: string; value: string }> = TextInputProps &
-  React.RefAttributes<TextInput> & {
-    data: T[];
-    onSelect: (item: T) => void;
-    containerStyle?: import("react-native").ViewStyle;
-  };
+type Props<T extends { label: string; value: string }> = TextInputProps & {
+  data: T[];
+  onSelect: (item: T) => void;
+  containerStyle?: import("react-native").ViewStyle;
+};
 
 export function AutocompleteInput<T extends { label: string; value: string }>({
   data,

@@ -2,11 +2,11 @@ import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  FlatList,
-  LayoutChangeEvent,
-  Pressable,
-  useWindowDimensions,
-  View,
+    FlatList,
+    LayoutChangeEvent,
+    Pressable,
+    useWindowDimensions,
+    View,
 } from "react-native";
 import { AutocompleteInput } from "~/components/AutoCompleteInput";
 import Header from "~/components/Header";
@@ -146,7 +146,7 @@ export default function ViewPalletSheet() {
         focusable={false}
         data={[]}
         keyExtractor={(_, i) => i.toString()}
-        renderItem={null}
+        renderItem={() => null}
         ListHeaderComponent={
           <>
             <Header

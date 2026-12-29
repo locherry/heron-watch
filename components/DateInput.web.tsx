@@ -73,7 +73,7 @@ export function DateInput({
 
   // Anchor for the popover is the whole field now, not just the icon —
   // simpler to measure and keeps the popover aligned to the input's left edge.
-  const fieldRef = React.useRef<View>(null);
+  const fieldRef = React.useRef<React.ComponentRef<typeof View>>(null);
 
   React.useEffect(() => {
     setText(value ? formatForInput(value) : "");

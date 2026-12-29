@@ -28,6 +28,11 @@ import { capitalizeFirst } from "~/lib/utils";
 export const unstable_settings = {
   anchor: "home",
 };
+const tabLabelKeys = {
+  home: "tabBar.home",
+  settings: "tabBar.settings",
+  admin: "tabBar.admin",
+} as const;
 
 const EXPANDED_WIDTH = 240;
 const COLLAPSED_WIDTH = 60;
@@ -35,7 +40,7 @@ const COLLAPSED_WIDTH = 60;
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   // Cast to a plain string signature: the typed i18next keys make the type checker too slow here
-  const {t} = useTranslation();
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const isLargeScreen = width >= 768;
   const { colors } = useTheme();
@@ -127,7 +132,9 @@ export default function TabLayout() {
                       focused ? "text-foreground" : "text-muted-foreground"
                     }`}
                   >
-                    {capitalizeFirst(t(`tabBar.${route.name}`))}
+                    {capitalizeFirst(
+                      t(tabLabelKeys[route.name as keyof typeof tabLabelKeys]),
+                    )}
                   </Text>
                 )}
               </TouchableOpacity>

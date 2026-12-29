@@ -262,7 +262,7 @@ export default function NewPalletSheet() {
         focusable={false}
         data={[]}
         keyExtractor={(_, i) => i.toString()}
-        // renderItem={null}
+        // renderItem={() => null}
         ListHeaderComponent={
           <>
             <Text variant="h2" className="mb-2">
