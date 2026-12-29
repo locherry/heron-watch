@@ -1,10 +1,12 @@
-import { Platform, TextInput } from "react-native";
+import { Platform, TextInput, TextInputProps } from "react-native";
 import { cn } from "~/lib/utils";
 
-function Input({
-  className,
-  ...props
-}: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+type InputProps = Omit<TextInputProps, "ref"> & {
+  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
+  className?: string;
+};
+
+function Input({ className, ...props }: InputProps) {
   return (
     <TextInput
       className={cn(
@@ -18,8 +20,6 @@ function Input({
           ),
         Platform.select({
           web: cn(
-            // tailwindcss-intellisense-ignore
-            // False positive no real conflict
             "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow] md:text-sm",
             "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
             "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",

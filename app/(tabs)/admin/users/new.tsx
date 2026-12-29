@@ -11,18 +11,18 @@ import { Button } from "~/components/ui/button";
 import { Icon } from "~/components/ui/icon";
 import { Input } from "~/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "~/components/ui/select";
 import { Text } from "~/components/ui/text";
 import {
-    ToggleGroup,
-    ToggleGroupIcon,
-    ToggleGroupItem,
+  ToggleGroup,
+  ToggleGroupIcon,
+  ToggleGroupItem,
 } from "~/components/ui/toggle-group";
 import { constants } from "~/lib/constants";
 import { useFetchMutation } from "~/lib/hooks/useFetchMutation";
@@ -103,7 +103,7 @@ export default function NewUser() {
     plainPassword: "",
     preferences: {
       theme: "system",
-      language: "EN",
+      language: "en",
       fontSize: "medium",
     },
   });
@@ -313,7 +313,7 @@ export default function NewUser() {
               value={constants.languageOptions.find(
                 (value) => value.value == form.preferences.language,
               )}
-              onValueChange={(v) => setPreference("language", v?.value as "EN")}
+              onValueChange={(v) => setPreference("language", v?.value as "en")}
             >
               <SelectTrigger>
                 <SelectValue

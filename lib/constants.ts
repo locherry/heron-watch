@@ -54,10 +54,10 @@ export const constants = {
     },
   ],
   languageOptions: [
-    { value: "EN", label: "English" },
-    { value: "EU", label: "Euskera" },
-    { value: "FR", label: "Français" },
-    { value: "DE", label: "Deutsch" },
-    { value: "ES", label: "Español" },
+    { label: "English", value: "en" },
+    { label: "Français", value: "fr" },
+    { label: "Deutsch", value: "de" },
+    { label: "Euskara", value: "eu" },
+    { label: "Español", value: "es" },
   ],
 } as const;

@@ -2,7 +2,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Eye, EyeClosed } from "lucide-react-native";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, KeyboardAvoidingView } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  TextInput,
+} from "react-native";
 import { Alert } from "~/components/alert/Alert";
 import CattailSilhouette from "~/components/CattailSilhouette";
 import Row from "~/components/layout/Row";
@@ -59,8 +63,8 @@ export default function LoginScreen() {
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
   const { applyPreferences } = useApplyUserPreferences();
-  const passwordInputRef = React.useRef<React.ComponentRef<typeof Input>>(null);
-
+  const passwordInputRef =
+    React.useRef<React.ComponentRef<typeof TextInput>>(null);
   const { mutate: renewToken } = useFetchMutation(
     "/api/token/refresh",
     "post",

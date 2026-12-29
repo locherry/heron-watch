@@ -127,7 +127,7 @@ export default function EditUser() {
       plainPassword: "",
       preferences: {
         theme: (user.preferences?.theme ?? "system") as Theme,
-        language: (user.preferences?.language ?? "EN") as Language,
+        language: (user.preferences?.language ?? "en") as Language,
         fontSize: (user.preferences?.fontSize ?? "medium") as FontSize,
       },
     });
