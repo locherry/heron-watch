@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DEEPLE_API_KEY = process.env.EXPO_PUBLIC_DEEPLE_API_KEY
+const DEEPLE_API_KEY = process.env.DEEPLE_API_KEY
 
 const translationDir = path.resolve(__dirname, '../translations')
 
