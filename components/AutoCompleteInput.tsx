@@ -1,11 +1,6 @@
 import { Portal } from "@rn-primitives/portal";
 import { useEffect, useRef, useState } from "react";
-import {
-  Platform,
-  TextInputProps,
-  TouchableOpacity,
-  View
-} from "react-native";
+import { Platform, TextInputProps, TouchableOpacity, View } from "react-native";
 import { measure, useAnimatedRef } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
@@ -124,7 +119,7 @@ export function AutocompleteInput<T extends { label: string; value: string }>({
 
     window.addEventListener("keydown", handleKeyDown, true); // capture = true
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [isOpen, data, highlightedIndex]);
+  }, [handleSelect, isOpen, data, highlightedIndex]);
 
   return (
     <View ref={animatedInputRef} style={containerStyle}>

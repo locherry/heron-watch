@@ -1,5 +1,4 @@
 import { CaseSensitive } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
 import { constants } from "~/lib/constants";
 import { capitalizeFirst, cn } from "~/lib/utils";
 import Column from "./layout/Column";
@@ -21,7 +20,6 @@ export function FontSizeSelect({
   fontSize,
   onFontSizeChange,
 }: FontSizeSelectProps) {
-  const [t] = useTranslation();
   return (
     <Row gap={16}>
       {constants.fontSizeOptions.map((option) => (

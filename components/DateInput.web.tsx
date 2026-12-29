@@ -75,10 +75,15 @@ export function DateInput({
   // simpler to measure and keeps the popover aligned to the input's left edge.
   const fieldRef = React.useRef<React.ComponentRef<typeof View>>(null);
 
-  React.useEffect(() => {
+  const valueTime = value?.getTime();
+  const [prevValueTime, setPrevValueTime] = React.useState(valueTime);
+
+  // Sync the text when the parent changes the date
+  if (valueTime !== prevValueTime) {
+    setPrevValueTime(valueTime);
     setText(value ? formatForInput(value) : "");
     setParseError(false);
-  }, [value]);
+  }
 
   const commitText = (raw: string) => {
     const trimmed = raw.trim();

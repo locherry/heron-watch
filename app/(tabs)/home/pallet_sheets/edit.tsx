@@ -266,7 +266,7 @@ export default function EditPalletSheet() {
                   {capitalizeFirst(t("addPalletSheet.selectAProduct"))}
                 </Text>
               )}
-              {quantityInput !== "" && quantityInput != undefined ? (
+              {quantityInput !== "" && quantityInput !== undefined ? (
                 <>
                   <Icon as={ArrowBigRightDash} size={30} />
                   <Text

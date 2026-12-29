@@ -1,6 +1,6 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { AlertTriangle, CheckCircle2 } from "lucide-react-native";
-import React from "react";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import Toast from "react-native-toast-message";
@@ -16,18 +16,18 @@ import { Icon } from "~/components/ui/icon";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectTrigger,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
 } from "~/components/ui/select";
 import { Text } from "~/components/ui/text";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { constants } from "~/lib/constants";
 import { useFetchQuery } from "~/lib/hooks/useFetchQuery";
@@ -52,54 +52,40 @@ export type ActionFormValues = {
 /* -------------------------------------------------------------------------- */
 
 function useStockAutocomplete(stockMembers: StockRead[]) {
-  const [filteredProductCodes, setFilteredProductCodes] = React.useState<
-    StockRead[]
-  >([]);
-  const [filteredBatchNumbers, setFilteredBatchNumbers] = React.useState<
-    StockRead[]
-  >([]);
+  // Search inputs, set by the event handlers
+  const [productSearch, setProductSearch] = React.useState("");
+  const [batchFilter, setBatchFilter] = React.useState<{
+    productCode: string;
+    text: string;
+  } | null>(null);
 
-  React.useEffect(() => {
-    if (stockMembers.length === 0) return;
+  // Derived from the data and the search text, so no effect is needed
+  const filteredProductCodes = React.useMemo(() => {
     const seen = new Set<string>();
-    setFilteredProductCodes(
-      stockMembers.filter((s) => {
-        const code = s.product?.product_code ?? "";
-        if (seen.has(code)) return false;
-        seen.add(code);
-        return true;
-      }),
-    );
-  }, [stockMembers]);
+    return stockMembers.filter((s) => {
+      const code = s.product?.product_code ?? "";
+      if (seen.has(code) || !code.includes(productSearch)) return false;
+      seen.add(code);
+      return true;
+    });
+  }, [stockMembers, productSearch]);
 
-  const filterProductCodes = (text: string) => {
-    const seen = new Set<string>();
-    setFilteredProductCodes(
-      stockMembers.filter((s) => {
-        const code = s.product?.product_code ?? "";
-        if (seen.has(code) || !code.includes(text)) return false;
-        seen.add(code);
-        return true;
-      }),
+  const filteredBatchNumbers = React.useMemo(() => {
+    if (!batchFilter) return [];
+    return stockMembers.filter(
+      (s) =>
+        s.product?.product_code === batchFilter.productCode &&
+        (s.batch_number ?? "").includes(batchFilter.text),
     );
-  };
-
-  const filterBatchNumbers = (productCode: string, text = "") => {
-    setFilteredBatchNumbers(
-      stockMembers.filter(
-        (s) =>
-          s.product?.product_code === productCode &&
-          (s.batch_number ?? "").includes(text),
-      ),
-    );
-  };
+  }, [stockMembers, batchFilter]);
 
   return {
     filteredProductCodes,
     filteredBatchNumbers,
-    filterProductCodes,
-    filterBatchNumbers,
-    clearBatchNumbers: () => setFilteredBatchNumbers([]),
+    filterProductCodes: (text: string) => setProductSearch(text),
+    filterBatchNumbers: (productCode: string, text = "") =>
+      setBatchFilter({ productCode, text }),
+    clearBatchNumbers: () => setBatchFilter(null),
   };
 }
 
@@ -129,7 +115,7 @@ function useQrScanner(onLoad: (data: Partial<ActionFormValues>) => void) {
       quantity: qr.quantity?.toString() ?? undefined,
       expire_at: rawDate && !isNaN(rawDate.getTime()) ? rawDate : null,
     });
-  }, [qrResult.data]);
+  }, [qrResult.data, onLoad, t]);
 
   const onScan = (data: string) => {
     const id = parseInt(data);
@@ -259,7 +245,10 @@ export function ActionForm({
   const { data: stockData } = useFetchQuery("/api/stock/current_stock", "get", {
     query: { stock_category: stockCategory },
   });
-  const stockMembers = (stockData?.member as StockRead[]) ?? [];
+  const stockMembers = useMemo(
+    () => (stockData?.member as StockRead[]) ?? [],
+    [stockData],
+  );
 
   const {
     filteredProductCodes,

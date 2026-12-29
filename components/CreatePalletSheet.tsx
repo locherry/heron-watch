@@ -2,7 +2,7 @@ import * as Print from "expo-print";
 import { AlertCircle, Printer } from "lucide-react-native";
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, View } from "react-native";
 import QrCode from "react-native-qrcode-svg";
@@ -39,7 +39,6 @@ function CreatePalletSheet({
 
   const qrRef = useRef<any>(null);
   const [qrCodeValue, setQrCodeValue] = useState<number | undefined>(undefined);
-  const [isDataSet, setIsDataSet] = useState(false);
   const [emitAlert, setEmitAlert] = useState(false);
 
   const { mutate: createNewQR, isPending } = useFetchMutation(
@@ -47,12 +46,14 @@ function CreatePalletSheet({
     "post",
   );
 
-  useEffect(() => {
-    if (!data) {
-      setIsDataSet(false);
-    }
-  }, [data]);
+  const [isDataSet, setIsDataSet] = useState(false);
+  const [hadData, setHadData] = useState(!!data);
 
+  // Reset the QR panel when the parent clears the data (same behavior as the old effect)
+  if (!!data !== hadData) {
+    setHadData(!!data);
+    if (!data) setIsDataSet(false);
+  }
   const verifyDataIsCorrect = (data: any) => {
     //Type guard
     return (
@@ -211,9 +212,15 @@ function CreatePalletSheet({
       await Print.printAsync({ html, orientation: "landscape" });
     } else {
       type VfsFonts = { [file: string]: string };
-      pdfMake.vfs = (
-        pdfFonts as unknown as { pdfMake: { vfs: VfsFonts } }
-      ).pdfMake.vfs;
+
+      function resolveVfs(): VfsFonts {
+        const mod = pdfFonts as any;
+        return (
+          mod.pdfMake?.vfs ?? mod.default?.pdfMake?.vfs ?? mod.default ?? mod
+        );
+      }
+      pdfMake.vfs = resolveVfs();
+      console.log(Object.keys((pdfFonts as any).default ?? {}).slice(0, 5));
 
       pdfMake
         .createPdf({
